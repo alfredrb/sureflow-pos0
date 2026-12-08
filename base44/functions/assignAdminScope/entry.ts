@@ -3,12 +3,12 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 // Copies an operator's admin scope (admin role, home store, serviced stores) onto the
 // login account with the same email. Those account fields are locked, so this is the
 // only path that writes them. The values come from the saved Operator record, never
-// from the request, and only an admin who is not store-scoped may run it.
+// from the request, and only an admin account may run it (the same accounts that
+// already manage operators and users).
 const LEGACY_ROLE_MAP = {
   manager: 'store_manager', csm: 'csm', technician: 'technician',
   loss_prevention: 'lp', vendor: 'vendor', cashier: 'none',
 };
-const STORE_SCOPED = ['store_manager', 'csm', 'lp', 'technician', 'vendor'];
 
 function resolveAdminRole(op) {
   if (op.admin_role) return op.admin_role;
@@ -20,9 +20,7 @@ export default async function(req) {
     const base44 = createClientFromRequest(req);
     const user = await base44.auth.me().catch(() => null);
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
-    if (user.role !== 'admin' || STORE_SCOPED.includes(user.admin_role)) {
-      return Response.json({ error: 'Forbidden' }, { status: 403 });
-    }
+    if (user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
 
     const body = await req.json().catch(() => ({}));
     const operatorId = String(body.operator_id || '').trim();
