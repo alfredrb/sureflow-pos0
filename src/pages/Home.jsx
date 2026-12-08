@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { useToast } from "@/components/ui/use-toast";
 import SelfTimeClock from "@/components/SelfTimeClock";
 import { storeToday } from "@/lib/storeDate";
+import { getLaneRegisterId } from "@/lib/laneIdentity";
 
 export default function Home() {
   const [shiftLookupOpen, setShiftLookupOpen] = useState(false);
@@ -28,6 +29,9 @@ export default function Home() {
   const [vendorLoading, setVendorLoading] = useState(false);
   const [timeClockOpen, setTimeClockOpen] = useState(false);
   const [storeName, setStoreName] = useState("Supermart");
+  // Only a lane (a terminal that booted with its own register identity) opens the
+  // register from here. A normal or back-office PC has no use for it.
+  const isLane = !!getLaneRegisterId();
 
   const handleVendorLogin = async () => {
     if (!vendorId.trim() || !vendorPin.trim()) {
@@ -176,6 +180,7 @@ export default function Home() {
       <p className="text-blue-300/50 text-sm mb-12">Point of Sale Management System</p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-lg">
+        {isLane && (
         <Link to="/pos"
           className="flex items-center gap-4 bg-blue-600 hover:bg-blue-500 text-white p-5 rounded-2xl transition-all hover:-translate-y-0.5 shadow-lg shadow-blue-600/20">
           <ShoppingCart className="w-6 h-6" />
@@ -184,8 +189,9 @@ export default function Home() {
             <p className="text-blue-200 text-xs">Open the register</p>
           </div>
         </Link>
+        )}
         <Link to="/admin"
-          className="flex items-center gap-4 bg-white/5 hover:bg-white/10 border border-white/10 text-white p-5 rounded-2xl transition-all hover:-translate-y-0.5">
+          className={`flex items-center gap-4 bg-white/5 hover:bg-white/10 border border-white/10 text-white p-5 rounded-2xl transition-all hover:-translate-y-0.5 ${isLane ? "" : "sm:col-span-2"}`}>
           <Settings className="w-6 h-6 text-blue-400" />
           <div>
             <p className="font-semibold">Admin Dashboard</p>
