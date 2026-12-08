@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
+import { requireAdmin } from '../../shared/authz.ts';
 
 // Nightly lane reboot + controller update planner.
 //
@@ -23,6 +24,8 @@ function today() {
 export default async function (req: Request): Promise<Response> {
   try {
     const base44 = createClientFromRequest(req);
+    const gate = await requireAdmin(base44);
+    if (gate.error) return gate.error;
     const db = base44.asServiceRole.entities;
     const body = await req.json().catch(() => ({}));
     const pass = body?.pass === 'retry' ? 'retry' : 'initial';

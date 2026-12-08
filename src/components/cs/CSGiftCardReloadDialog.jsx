@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import CSDialogShell from "@/components/cs/CSDialogShell";
 import CSCardLookup from "@/components/cs/CSCardLookup";
+import CSManagerAuth from "@/components/cs/CSManagerAuth";
 import { reloadCard } from "@/lib/csGiftCards";
 import { printGiftCardReloadSlip } from "@/lib/csSlips";
 import { logCsEvent } from "@/lib/csAudit";
@@ -16,8 +17,9 @@ export default function CSGiftCardReloadDialog({ open, onClose, operator, toast,
   const [card, setCard] = useState(null);
   const [amount, setAmount] = useState("25");
   const [busy, setBusy] = useState(false);
+  const [manager, setManager] = useState(null);
 
-  useEffect(() => { if (!open) { setCard(null); setAmount("25"); } }, [open]);
+  useEffect(() => { if (!open) { setCard(null); setAmount("25"); setManager(null); } }, [open]);
 
   const finish = () => { idlePinpad(pinpadContext); onClose(); };
 
@@ -26,7 +28,7 @@ export default function CSGiftCardReloadDialog({ open, onClose, operator, toast,
     if (!(added > 0)) { toast({ title: "Invalid Amount", description: "Enter an amount greater than zero.", variant: "destructive" }); return; }
     setBusy(true);
     try {
-      const { balance } = await reloadCard(card, added, operator);
+      const { balance } = await reloadCard(card, added, operator, manager);
       await kickDrawer("customer_service");
       promptOnPinpad(pinpadContext, "GIFT CARD RELOADED", [`CARD ${card.card_number}`, `NEW BALANCE $${balance.toFixed(2)}`]);
       await logCsEvent({
@@ -38,8 +40,8 @@ export default function CSGiftCardReloadDialog({ open, onClose, operator, toast,
       printGiftCardReloadSlip({ card_number: card.card_number, added, balance }, operator).catch(() => {});
       toast({ title: "Card Reloaded", description: `${card.card_number} — new balance $${balance.toFixed(2)}` });
       finish();
-    } catch {
-      toast({ title: "Reload Failed", description: "The card could not be reloaded.", variant: "destructive" });
+    } catch (e) {
+      toast({ title: "Reload Failed", description: e?.response?.data?.error || "The card could not be reloaded.", variant: "destructive" });
     }
     setBusy(false);
   };
@@ -48,6 +50,8 @@ export default function CSGiftCardReloadDialog({ open, onClose, operator, toast,
     <CSDialogShell open={open} onClose={finish} title="Reload Gift Card" icon={PlusCircle} accent="text-emerald-300">
       {!card ? (
         <CSCardLookup onFound={setCard} hint="Scan or key the card being reloaded" />
+      ) : !manager ? (
+        <CSManagerAuth prompt="A manager must approve adding value to a gift card." onAuthorized={setManager} />
       ) : (
         <div className="space-y-3">
           <div className="rounded-lg border border-emerald-500/20 bg-[#0a0e27] p-3">

@@ -1,0 +1,48 @@
+{
+  "name": "PinAttempt",
+  "type": "object",
+  "properties": {
+    "key": {
+      "type": "string",
+      "description": "What is being counted: op:<operator id>, user:<login account id> or pinonly:<login account id>."
+    },
+    "failures": {
+      "type": "number",
+      "default": 0,
+      "description": "Failed PIN checks inside the current window."
+    },
+    "window_start": {
+      "type": "string",
+      "description": "When the current counting window began (ISO timestamp)."
+    },
+    "locked_until": {
+      "type": "string",
+      "description": "PIN checks for this key are refused until this time (ISO timestamp). Blank = not locked."
+    }
+  },
+  "required": [
+    "key"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

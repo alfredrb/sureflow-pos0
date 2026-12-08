@@ -19,11 +19,25 @@
         "technician",
         "vendor"
       ],
-      "description": "Admin-panel role mirrored from this person's Operator record. Row-level security can only read the signed-in account, never the POS operator held in the admin session, so the scope has to live here for store isolation to be enforceable. hq_admin bypasses store scoping."
+      "description": "Admin-panel role mirrored from this person's Operator record. Row-level security can only read the signed-in account, never the POS operator held in the admin session, so the scope has to live here for store isolation to be enforceable. hq_admin bypasses store scoping. Locked: only the assignAdminScope server function writes it.",
+      "rls": {
+        "update": {
+          "user_condition": {
+            "collaborator_role": "editor"
+          }
+        }
+      }
     },
     "home_store_id": {
       "type": "string",
-      "description": "Store number this account's data access is anchored to, mirrored from the Operator's home_store_id. Also set on the per-store 'registers' login accounts so a lane can only touch its own store's records."
+      "description": "Store number this account's data access is anchored to, mirrored from the Operator's home_store_id. Also set on the per-store 'registers' login accounts so a lane can only touch its own store's records. Locked: an account can never change its own store; only the assignAdminScope server function writes it.",
+      "rls": {
+        "update": {
+          "user_condition": {
+            "collaborator_role": "editor"
+          }
+        }
+      }
     },
     "serviced_store_ids": {
       "type": "array",
@@ -31,7 +45,14 @@
         "type": "string"
       },
       "default": [],
-      "description": "Store numbers this account may reach beyond its home store, mirrored from the Operator's serviced_store_ids. Used for technicians who cover a cluster of stores."
+      "description": "Store numbers this account may reach beyond its home store, mirrored from the Operator's serviced_store_ids. Used for technicians who cover a cluster of stores. Locked: only the assignAdminScope server function writes it.",
+      "rls": {
+        "update": {
+          "user_condition": {
+            "collaborator_role": "editor"
+          }
+        }
+      }
     }
   },
   "required": [

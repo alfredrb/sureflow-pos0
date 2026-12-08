@@ -37,13 +37,16 @@ async function cardAction(action, card, operator, extra = {}) {
 }
 
 // Adds value to an existing card and records the reload on its history.
-export async function reloadCard(card, amount, operator) {
-  return cardAction("reload", card, operator, { amount: Number(amount || 0) });
+const approval = (manager) => ({ manager_id: manager?._credentials?.id, manager_pin: manager?._credentials?.pin });
+
+// The manager's credentials are re-checked on the server, which also records the cash payment.
+export async function reloadCard(card, amount, operator, manager) {
+  return cardAction("reload", card, operator, { amount: Number(amount || 0), ...approval(manager) });
 }
 
 // Deactivates the reported card and moves its remaining balance to a new number.
-export async function reissueLostCard(card, operator, reason = "Reported lost or stolen") {
-  return cardAction("lost_reissue", card, operator, { reason });
+export async function reissueLostCard(card, operator, reason = "Reported lost or stolen", manager) {
+  return cardAction("lost_reissue", card, operator, { reason, ...approval(manager) });
 }
 
 // Cash out the remaining balance — the manager's credentials are re-checked on the server.

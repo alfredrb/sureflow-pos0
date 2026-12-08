@@ -137,6 +137,13 @@ export default async function (req: Request): Promise<Response> {
       return c ? c.id : null;
     };
 
+    // A store's token is only ever sent to that store's own registered relay address.
+    // The address in the request is matched against the Store records, so a caller
+    // cannot point the proxy at another host and have a credential attached.
+    const stores = await base44.asServiceRole.entities.Store.filter({});
+    const registeredStore = (url) =>
+      stores.find((s) => s.relay_url && normalizeBase(s.relay_url) === normalizeBase(url)) || null;
+
     // ── Batch mode: the Command Center's 30s status poll ──────────────────────
     if (Array.isArray(payload.stores)) {
       const results = {};
@@ -153,6 +160,11 @@ export default async function (req: Request): Promise<Response> {
           }
           if (isPrivateHost(base)) {
             results[key] = { ok: false, status: 0, error: 'private_lan_unroutable' };
+            return;
+          }
+          const owner = registeredStore(base);
+          if (!owner || String(owner.store_number || '') !== key) {
+            results[key] = { ok: false, status: 0, error: 'unregistered_relay' };
             return;
           }
           const out = await callRelay({
@@ -203,11 +215,13 @@ export default async function (req: Request): Promise<Response> {
 
     // The store is resolved from the relay address so the caller cannot claim another
     // store's token by passing a store_id that does not match the host it is calling.
-    let storeId = payload.store_id ? String(payload.store_id) : '';
-    if (!storeId) {
-      const stores = await base44.asServiceRole.entities.Store.filter({});
-      const match = stores.find((s) => normalizeBase(s.relay_url) === base);
-      storeId = match ? String(match.store_number || '') : '';
+    const match = registeredStore(base);
+    if (!match) {
+      return Response.json({ ok: false, status: 0, error: 'This address is not a registered store relay' });
+    }
+    const storeId = String(match.store_number || '');
+    if (payload.store_id && String(payload.store_id) !== storeId) {
+      return Response.json({ ok: false, status: 0, error: 'This relay address belongs to a different store' });
     }
 
     const out = await callRelay({

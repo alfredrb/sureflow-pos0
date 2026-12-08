@@ -28,9 +28,11 @@ export function buildReceipt({
 }
 
 // Decrements on-hand stock for each sold line.
-async function decrementStock(cart, products) {
-  const adjustments = cart.filter(i => products.some(p => p.sku === i.sku)).map(i => ({ sku: i.sku, delta: -Number(i.qty || 0) }));
-  if (adjustments.length) await base44.functions.invoke("adjustStock", { adjustments });
+// The server reads the quantities from the recorded sale, once per sale.
+async function decrementStock(cart, products, txId) {
+  if (cart.some(i => products.some(p => p.sku === i.sku))) {
+    await base44.functions.invoke("adjustStock", { transaction_id: txId, reason: "sale" });
+  }
 }
 
 // Applies redeemed + earned rewards to the member record. Returns the new balance.
@@ -100,7 +102,7 @@ export async function commitSaleTransaction({
     // SCO volume from cashiered volume on one field.
     ...(selfCheckout ? { self_checkout: true, self_checkout_register_id: registerId } : {}),
   });
-  await decrementStock(cart, products);
+  await decrementStock(cart, products, txId);
   try { await recordSerializedSales({ items: cart, transactionId: txId, operator, storeId }); } catch {}
   return applyLoyalty(loyaltyMember, loyaltyAppliedAmount, rewardsEarned);
 }

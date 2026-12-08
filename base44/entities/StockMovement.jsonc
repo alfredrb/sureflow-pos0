@@ -1,0 +1,75 @@
+{
+  "name": "StockMovement",
+  "type": "object",
+  "properties": {
+    "transaction_id": {
+      "type": "string",
+      "description": "Sale this stock change belongs to. Blank for a manual adjustment."
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "sale",
+        "void",
+        "return",
+        "manual"
+      ],
+      "enumColors": [
+        "blue",
+        "red",
+        "yellow",
+        "purple"
+      ],
+      "description": "Why stock moved. A sale and a void are each applied once per transaction; returns are capped at the quantity sold."
+    },
+    "sku": {
+      "type": "string"
+    },
+    "delta": {
+      "type": "number",
+      "description": "Units added to (positive) or taken from (negative) on-hand stock."
+    },
+    "store_id": {
+      "type": "string",
+      "description": "Store the movement was scoped to."
+    },
+    "operator_id": {
+      "type": "string",
+      "description": "Operator on the linked sale, when there is one."
+    },
+    "approved_by": {
+      "type": "string",
+      "description": "Admin or manager who authorized a manual adjustment."
+    },
+    "note": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "kind",
+    "sku",
+    "delta"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

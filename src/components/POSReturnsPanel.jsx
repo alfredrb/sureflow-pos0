@@ -214,7 +214,7 @@ export default function ReturnsPanel({ operator, products, loadData, toast, onPr
     for (const d of decisions) {
       const prod = products.find(p => p.sku === d.sku);
       if (d.restockable) {
-        if (prod) { try { await base44.functions.invoke("adjustStock", { adjustments: [{ sku: prod.sku, delta: d.qty }] }); restocked += d.qty; } catch {} }
+        if (prod) { try { await base44.functions.invoke("adjustStock", { transaction_id: returnTransaction.transaction_id, reason: "return", adjustments: [{ sku: prod.sku, delta: d.qty }] }); restocked += d.qty; } catch {} }
       } else {
         const unit_cost = prod?.cost || 0;
         try { await base44.entities.Claim.create({ sku: d.sku, name: d.name, qty: d.qty, unit_cost, total_cost: +(unit_cost * d.qty).toFixed(2), reason: d.reason, condition: "pending", disposition: "pending", status: "open", transaction_id: txId, operator_name: operator.full_name, operator_id: operator.operator_id, date_created: new Date().toISOString(), profit_loss_recorded: false }); claimed += 1; } catch {}

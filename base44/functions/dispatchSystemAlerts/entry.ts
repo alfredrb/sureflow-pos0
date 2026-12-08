@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
+import { requireAdmin } from '../../shared/authz.ts';
 
 // Pushes SystemAlert records to a human by email.
 // relayHealthWatch already raises and resolves alerts correctly; this is the part
@@ -14,19 +15,14 @@ function pickSettings(list) {
 export default async function (req: Request): Promise<Response> {
   try {
     const base44 = createClientFromRequest(req);
+    // Both the scheduled pass and a test send need an admin session; the schedule
+    // runs as the admin who created it. Nothing is read or emailed before this.
+    const gate = await requireAdmin(base44);
+    if (gate.error) return gate.error;
     const svc = base44.asServiceRole;
     const body = await req.json().catch(() => ({}));
     const isTest = body?.test === true;
-
-    // A test send is a human action, so it is admin-gated. The scheduled pass runs
-    // with no user token and goes straight through on the service role.
-    let actorName = 'System';
-    if (isTest) {
-      const user = await base44.auth.me();
-      if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
-      if (user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
-      actorName = user.full_name || 'Admin';
-    }
+    const actorName = isTest ? gate.user.full_name || 'Admin' : 'System';
 
     const settings = pickSettings(await svc.entities.StoreSettings.list());
     const recipients = (settings.ops_notification_emails || []).filter((e) => !!e);

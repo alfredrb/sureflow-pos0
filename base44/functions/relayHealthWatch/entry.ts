@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
+import { requireAdmin } from '../../shared/authz.ts';
 
 // Phase 3 — cloud alerting when a store's relay stops syncing.
 // Runs on a schedule: for every active store with a relay URL, checks the newest
@@ -9,6 +10,8 @@ const STALE_MINUTES = 20;
 export default async function (req: Request): Promise<Response> {
   try {
     const base44 = createClientFromRequest(req);
+    const gate = await requireAdmin(base44);
+    if (gate.error) return gate.error;
     const svc = base44.asServiceRole;
 
     const stores = await svc.entities.Store.filter({ status: 'active' });

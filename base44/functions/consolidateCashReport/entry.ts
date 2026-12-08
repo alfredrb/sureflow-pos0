@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
+import { requireAdmin } from '../../shared/authz.ts';
 import { computeDayTotals, filterDay, buildReportLines, buildReportText } from '../../shared/cashReport.ts';
 
 // Midnight cash consolidation: for every active store, archive the day's Quick
@@ -44,12 +45,11 @@ async function printToStore(store, settings, lines, storeName, relayToken) {
 export default async function (req) {
   try {
     const base44 = createClientFromRequest(req);
-    // Scheduled runs carry no user; a manual re-run must be an admin.
-    let user = null;
-    try { user = await base44.auth.me(); } catch { user = null; }
-    if (user && user.role !== 'admin') {
-      return Response.json({ error: 'Unauthorized' }, { status: 403 });
-    }
+    // Admin only. The midnight schedule runs as the admin who created it; a request
+    // with no admin session is refused before anything is read or printed.
+    const gate = await requireAdmin(base44);
+    if (gate.error) return gate.error;
+    const user = gate.user;
 
     let body = {};
     try { body = await req.json(); } catch { body = {}; }
@@ -142,8 +142,8 @@ export default async function (req) {
       action: 'Daily Cash Report Consolidated',
       category: 'system',
       description: `Archived and printed the ${day} cash report for ${results.length} store(s) using the detailed per-register format (till bags with check-out/check-in operators, advances, pickups and deposit variance per register, then store totals). Printed: ${results.filter((r) => r.printed).length}.`,
-      actor_name: user ? user.full_name || 'Admin' : 'System (scheduled)',
-      actor_role: user ? 'admin' : 'system',
+      actor_name: body.report_date ? user.full_name || 'Admin' : 'System (scheduled)',
+      actor_role: body.report_date ? 'admin' : 'system',
       page: '/admin/cash-reconciliation',
     });
 

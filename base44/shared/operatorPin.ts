@@ -30,3 +30,56 @@ export async function checkOperatorPin(base44, { operator_id, pin, roles, requir
   if (op.pos_access === false) return { ok: false, error: "This operator's POS access is disabled" };
   return { ok: true, operator: stripPin(op) };
 }
+
+// Online guessing limits. Failures are counted per operator ID (5 in 10 minutes locks
+// that ID for 5 minutes), per signed-in account (a lane account is shared by a whole
+// store, so its limit is looser) and, tightest of all, for PIN-only prompts where no
+// operator ID narrows the search.
+const WINDOW_MS = 10 * 60 * 1000;
+const LIMITS = {
+  op: { max: 5, lockMinutes: 5 },
+  user: { max: 30, lockMinutes: 2 },
+  pinonly: { max: 10, lockMinutes: 10 },
+};
+
+export async function throttledPinCheck(base44, userId, args) {
+  const input = args || {};
+  const id = String(input.operator_id || "").trim();
+  if (!String(input.pin || "").trim()) return checkOperatorPin(base44, input);
+
+  const db = base44.asServiceRole.entities.PinAttempt;
+  const buckets = [
+    [`user:${userId}`, LIMITS.user],
+    id ? [`op:${id}`, LIMITS.op] : [`pinonly:${userId}`, LIMITS.pinonly],
+  ];
+  const now = Date.now();
+  const rows = await Promise.all(buckets.map(([key]) => db.filter({ key }).then((r) => r[0] || null)));
+  for (const row of rows) {
+    const until = row?.locked_until ? new Date(row.locked_until).getTime() : 0;
+    if (until > now) {
+      return { ok: false, locked: true, error: `Too many failed attempts. Try again in ${Math.ceil((until - now) / 60000)} minute(s).` };
+    }
+  }
+
+  const result = await checkOperatorPin(base44, input);
+  await Promise.all(buckets.map(async ([key, limit], i) => {
+    const row = rows[i];
+    if (result.ok) {
+      // Only the operator's own counter clears on success, so a valid sign-on cannot
+      // be interleaved to reset the account-wide count.
+      if (key.startsWith("op:") && row) await db.delete(row.id);
+      return;
+    }
+    const fresh = !row || now - new Date(row.window_start).getTime() > WINDOW_MS;
+    const failures = fresh ? 1 : (row.failures || 0) + 1;
+    const patch = {
+      key,
+      failures,
+      window_start: fresh ? new Date(now).toISOString() : row.window_start,
+      locked_until: failures >= limit.max ? new Date(now + limit.lockMinutes * 60000).toISOString() : "",
+    };
+    if (row) await db.update(row.id, patch);
+    else await db.create(patch);
+  }));
+  return result;
+}

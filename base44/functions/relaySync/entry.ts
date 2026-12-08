@@ -522,7 +522,17 @@ export default async function (req: Request): Promise<Response> {
         pending_update,
         pending_commands: command ? [command] : [],
         products: storeProducts,
-        operators: storeOperators,
+        // PINs, emails and admin scope never leave the cloud: lanes verify PINs
+        // through verifyOperatorPin, so the store only needs who its operators are.
+        operators: storeOperators.map((o: any) => ({
+          operator_id: o.operator_id,
+          full_name: o.full_name,
+          role: o.role,
+          status: o.status || 'active',
+          pos_access: o.pos_access !== false,
+          on_leave: !!o.on_leave,
+          store_id: o.store_id || '',
+        })),
         registers,
         settings: storeSettings,
         discounts,

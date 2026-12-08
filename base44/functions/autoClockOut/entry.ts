@@ -6,6 +6,7 @@
 //    exempt for yesterday's date so they can keep working and clock out normally.
 // Every close is flagged auto_closing and recorded in AuditTrail + RegisterLog.
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
+import { requireAdmin } from '../../shared/authz.ts';
 
 const TZ = 'America/New_York';
 
@@ -33,6 +34,8 @@ function midnightAfter(dateStr) {
 export default async function(req: Request): Promise<Response> {
   try {
     const base44 = createClientFromRequest(req);
+    const gate = await requireAdmin(base44);
+    if (gate.error) return gate.error;
     const svc = base44.asServiceRole;
 
     const today = localToday();

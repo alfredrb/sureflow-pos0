@@ -25,9 +25,11 @@ export async function findVoidableSales({ registerId, operatorId, shiftStart }) 
 }
 
 // Puts each sold unit back on hand — the goods physically return to the shelf.
-async function restoreStock(items) {
-  const adjustments = (items || []).filter(i => i.sku).map(i => ({ sku: i.sku, delta: Number(i.qty || 0) }));
-  if (adjustments.length) await base44.functions.invoke("adjustStock", { adjustments });
+// The server reads the quantities from the voided sale itself, once per void.
+async function restoreStock(tx) {
+  if ((tx.items || []).some(i => i.sku)) {
+    await base44.functions.invoke("adjustStock", { transaction_id: tx.transaction_id, reason: "void" });
+  }
 }
 
 // Takes back rewards the sale earned and re-credits any rewards it redeemed.
@@ -77,7 +79,7 @@ export async function commitCashVoid({ tx, operator, manager, reason = "" }) {
   });
   // Side effects run after the status flip: if one fails the sale is already out
   // of the books, which is the safer half-state to land in.
-  await restoreStock(tx.items);
+  await restoreStock(tx);
   await reverseLoyalty(tx);
   await flagDrawerOverage(tx, operator, manager);
 }
