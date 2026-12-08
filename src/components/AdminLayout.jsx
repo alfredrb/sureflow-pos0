@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import VersionButton from "@/components/VersionButton";
 import useAdminAlertCount from "@/hooks/useAdminAlertCount";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { getLaneRegisterId } from "@/lib/laneIdentity";
 
 const MOBILE_PAGES = ["/admin", "/admin/remote-workstation"];
 
@@ -259,7 +260,8 @@ export default function AdminLayout() {
             {!collapsed && <span>{soundEnabled ? "Sound On" : "Sound Off"}</span>}
           </button>
           <VersionButton collapsed={collapsed} canManage={isManager} adminOperator={adminOperator} />
-          {!isLossPrevention && !isVendor && !isMobile && (
+          {/* Only a lane (booted with its own register identity) opens the register from here. */}
+          {!isLossPrevention && !isVendor && !isMobile && !!getLaneRegisterId() && (
           <Link to="/pos" className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-emerald-400 hover:bg-emerald-500/10 transition-colors">
             <Monitor className="w-4 h-4 flex-shrink-0" />
             {!collapsed && <span>Open POS</span>}
