@@ -9,7 +9,7 @@ const net = require("net");
 let snmp = null;
 try { snmp = require("net-snmp"); } catch { /* SNMP optional — falls back to reachability only */ }
 
-const COMMUNITY = process.env.SNMP_COMMUNITY || "public";
+const COMMUNITY = process.env.SNMP_COMMUNITY || ""; // no default: SNMP stays off until a community is set in .env
 const HEARTBEAT_TTL_MS = 120000; // a register is "live" for 2 minutes after its last beat
 
 // Thermal receipt printers have no metered consumable, so Epson TMNet leaves the
@@ -21,7 +21,7 @@ const OID_MODEL = "1.3.6.1.2.1.43.5.1.1.16.1";
 
 function snmpModel(ip) {
   return new Promise((resolve) => {
-    if (!snmp) return resolve(null);
+    if (!snmp || !COMMUNITY) return resolve(null);
     const session = snmp.createSession(ip, COMMUNITY, { timeout: 2000, retries: 0, version: snmp.Version1 });
     session.get([OID_MODEL], (err, varbinds) => {
       session.close();
@@ -84,7 +84,7 @@ async function printerTelemetry(ip) {
     reachable,
     paper_pct: PCT_FOR_STATUS[paper_status] ?? null,
     paper_status,
-    snmp: !!snmp,
+    snmp: !!snmp && !!COMMUNITY,
     last_used: lastUsed[ip] || null,
   };
 }

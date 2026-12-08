@@ -111,7 +111,7 @@ export default function InvestigationDetailDialog({ value, storeId = "", onClose
       if (isNew) {
         const activity_log = [{ date: now, by, action: "Created", note: form.summary || "" }];
         const autoAmount = (form.type === "stock_theft" && stolenItems.length > 0 && !Number(form.amount_impact)) ? stolenTotalLoss : (Number(form.amount_impact) || 0);
-        const payload = { ...form, amount_impact: autoAmount, linked_operators: linkedOperators, evidence, stolen_items: stolenItems, activity_log, created_by: by };
+        const payload = { ...form, amount_impact: autoAmount, linked_operators: linkedOperators, evidence, stolen_items: stolenItems, activity_log };
         // The case belongs to the store it was opened at, so it stays inside that
         // store's workbench. Blank on a chain-wide HQ view.
         if (storeId) payload.store_id = storeId;
@@ -335,7 +335,7 @@ export default function InvestigationDetailDialog({ value, storeId = "", onClose
       stolen_items: stolenItems, evidence, activity_log: activityLog,
       ai_generated: !!value.ai_generated,
       archived: !!value.archived, archived_date: value.archived_date || null, closed_date: value.closed_date || null,
-      created_date: value.created_date || null, updated_date: value.updated_date || null, created_by: value.created_by || "",
+      created_date: value.created_date || null, updated_date: value.updated_date || null,
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);

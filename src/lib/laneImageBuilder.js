@@ -91,9 +91,19 @@ SUMMARY=/srv/sureflow/.lane-image-summary
 # Normalized splash PNGs staged once per controller by sureflow-fetch-splash-assets.sh.
 SPLASH_DIR=/srv/sureflow/splash
 SPLASH_STATUS="not attempted"
-# Technician credential baked into the lane image. Override per store by adding
-# LANE_PASSWORD=... to /etc/sureflow/controller.conf before building.
-LANE_PASSWORD="\${LANE_PASSWORD:-sureflow}"
+# Technician credential baked into the lane image. There is NO fleet-wide default.
+# Set LANE_PASSWORD=... in /etc/sureflow/controller.conf to choose it; otherwise a
+# random one is generated once per store and kept in a root-only file, so no two
+# stores ever share a lane login.
+LANE_PASSWORD_FILE=/etc/sureflow/lane-password
+if [ -z "\${LANE_PASSWORD:-}" ] && [ -s "\$LANE_PASSWORD_FILE" ]; then
+  LANE_PASSWORD="\$(cat "\$LANE_PASSWORD_FILE")"
+fi
+if [ -z "\${LANE_PASSWORD:-}" ]; then
+  LANE_PASSWORD="\$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | cut -c1-20)"
+  ( umask 077; printf '%s\\n' "\$LANE_PASSWORD" > "\$LANE_PASSWORD_FILE" )
+  echo "Generated this store's lane technician password. It is saved in \$LANE_PASSWORD_FILE (root only)."
+fi
 WARNINGS=""
 KEYBOARDS_BAKED=""
 
@@ -577,7 +587,7 @@ id -u sureflow >/dev/null 2>&1 || useradd -m -s /bin/bash sureflow
 usermod -aG sudo,adm,systemd-journal,dialout,video,tty sureflow
 # useradd leaves the account PASSWORD-LOCKED, which locked a lane out of both SSH and
 # its own console — a lane that cannot be logged into cannot be diagnosed at all.
-# Set it here so every lane in the fleet has the same technician credential.
+# Set it here from this store's own LANE_PASSWORD, never a fleet-wide default.
 echo "sureflow:\${LANE_PASSWORD}" | chpasswd
 systemctl enable ssh >/dev/null 2>&1 || true
 echo 'sureflow ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/sureflow

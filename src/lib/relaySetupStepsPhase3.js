@@ -91,7 +91,7 @@ export const SETUP_STEP_DETAILS_PHASE3 = [
       "FILE — telemetry.js: polls each printer over SNMP for the standard Printer MIB supply level and reports an actual percentage (ok above 20%, low at or below 20%, out at 0), plus keeps the register heartbeat registry in memory.",
       "FILE — server.js (Phase 3): replaces the Phase 1 file. Its /status now returns SNMP-backed printer telemetry and live registers, and it adds POST /api/heartbeat plus the token-protected ops routes. It keeps /kiosk and the pos-dist static serving from Phase 2.",
       "Install net-snmp on the relay. If it is missing the relay still runs — printers just report reachability with paper_status 'unknown'.",
-      "Enable SNMP on each Epson TMNet NIC in WebConfig (read community 'public', or set SNMP_COMMUNITY in .env to match yours). Printers without SNMP support report reachability only.",
+      "Enable SNMP on each Epson TMNet NIC in WebConfig, change its read community from the factory default to your own, and set SNMP_COMMUNITY in .env to match. Left blank, the relay skips SNMP and reports the default model name. Printers without SNMP support report reachability only.",
       "Register heartbeats come from the POS itself: each signed-in terminal posts its register, operator, and offline state every 60 seconds, and the relay marks a register offline if no beat arrives for 2 minutes — so the portal shows which lanes are actually live.",
     ],
     commands: [

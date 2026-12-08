@@ -42,9 +42,9 @@
         }
       }
     },
-    "created_by": {
+    "logged_by": {
       "type": "string",
-      "description": "Operator who logged this version."
+      "description": "Name of the operator who logged this version."
     },
     "created_by_role": {
       "type": "string"

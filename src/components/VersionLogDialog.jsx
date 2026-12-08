@@ -122,7 +122,7 @@ ${prevReleases || "(none)"}`;
         summary: form.summary.trim(),
         release_date: new Date().toISOString(),
         changes,
-        created_by: adminOperator?.full_name || "",
+        logged_by: adminOperator?.full_name || "",
         created_by_role: adminOperator?.role || "",
       });
       toast({ title: "Version logged", description: `v${form.version.trim()} is now the current release` });
@@ -259,7 +259,7 @@ ${prevReleases || "(none)"}`;
                         );
                       })}
                     </div>
-                    {v.created_by && <p className="text-[10px] text-gray-400 mt-2">Logged by {v.created_by}</p>}
+                    {v.logged_by && <p className="text-[10px] text-gray-400 mt-2">Logged by {v.logged_by}</p>}
                   </div>
                 );
               })

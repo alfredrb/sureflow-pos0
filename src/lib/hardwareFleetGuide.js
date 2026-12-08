@@ -165,7 +165,7 @@ export const HARDWARE_FLEET_STEPS = [
     ],
     commands: [
       "# Reachability and the raw print port\nping -c2 192.168.1.60 && nc -vz 192.168.1.60 9100",
-      "# SNMP telemetry the relay reads\nsnmpget -v2c -c public 192.168.1.60 1.3.6.1.2.1.25.3.5.1.1.1",
+      "# SNMP telemetry the relay reads\nsnmpget -v2c -c YOUR_COMMUNITY 192.168.1.60 1.3.6.1.2.1.25.3.5.1.1.1",
       "# Drawer kick straight from the shell (bypasses the POS entirely)\nprintf '\\x1b\\x70\\x00\\x32\\x64' | nc 192.168.1.60 9100",
     ],
   },

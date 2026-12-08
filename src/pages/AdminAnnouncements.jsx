@@ -120,7 +120,6 @@ export default function AdminAnnouncements() {
         });
         toast({ title: "Announcement Updated" });
       } else {
-        payload.created_by = adminOperator?.full_name || "Admin";
         payload.created_by_role = adminOperator?.role || "admin";
         await base44.entities.Announcement.create(payload);
         await logAuditEvent({
