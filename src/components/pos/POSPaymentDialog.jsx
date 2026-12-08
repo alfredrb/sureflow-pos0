@@ -73,8 +73,11 @@ export default function POSPaymentDialog({
 
   // The customer approves the amount on the pad before the sale commits. An
   // unreachable pad reads as approved so the lane is never stuck.
+  // A sale paid only in cash and/or store credit skips the approval: the tender is
+  // already in the cashier's hand, so there is nothing left for the customer to confirm.
+  const noApprovalNeeded = tenders.length > 0 && tenders.every(t => t.method === "cash" || t.method === "store_credit");
   const submitWithPadApproval = async () => {
-    if (!hasCustomerSurface(pad)) { onSubmit(); return; }
+    if (noApprovalNeeded || !hasCustomerSurface(pad)) { onSubmit(); return; }
     setPadBusy("confirm"); setPadNote("");
     const { approved } = await confirmAmountOnPinpad(pad, amountDue);
     setPadBusy("");
