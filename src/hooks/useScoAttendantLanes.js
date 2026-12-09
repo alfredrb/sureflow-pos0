@@ -15,8 +15,7 @@ export default function useScoAttendantLanes(registerId) {
     try {
       invalidateEntity("SCOAssistanceRequest");
       invalidateEntity("CustomerDisplayState");
-      const regs = await base44.entities.Register.filter({ attendant_register_id: registerId });
-      const scoLanes = regs.filter((r) => r.feature_self_checkout);
+      const scoLanes = await base44.entities.Register.filter({ attendant_register_id: registerId, feature_self_checkout: true });
       setLanes(scoLanes);
       if (scoLanes.length === 0) { setRequests([]); setStates({}); return; }
       const ids = new Set(scoLanes.map((l) => l.register_id));

@@ -55,8 +55,9 @@ export default function InvestigationDetailDialog({ value, storeId = "", onClose
   const [stolenQty, setStolenQty] = useState(1);
   const { toast } = useToast();
 
-  useEffect(() => { base44.entities.Operator.list().then(setOperators).catch(() => {}); }, []);
-  useEffect(() => { base44.entities.Product.list().then(setProducts).catch(() => {}); }, []);
+  // Only the operators and products the pickers below can offer.
+  useEffect(() => { base44.entities.Operator.filter({ status: { $ne: "inactive" } }).then(setOperators).catch(() => {}); }, []);
+  useEffect(() => { base44.entities.Product.filter({ status: { $ne: "discontinued" } }).then(setProducts).catch(() => {}); }, []);
 
   useEffect(() => {
     if (!value) return;

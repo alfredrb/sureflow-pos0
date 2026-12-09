@@ -52,25 +52,23 @@ export async function countStoreRecords(storeNumber) {
   for (const e of OPERATIONAL_ENTITIES) operational.push({ ...e, count: await count(e.entity) });
   for (const e of HISTORICAL_ENTITIES) historical.push({ ...e, count: await count(e.entity) });
 
-  const operators = (await base44.entities.Operator.list()).filter((o) => operatorTouchesStore(o, storeNumber));
-  operational.push({ entity: "Operator", label: "Operators", count: operators.length });
+  const operators = await base44.entities.Operator.count(operatorStoreQuery(storeNumber));
+  operational.push({ entity: "Operator", label: "Operators", count: operators });
 
   const total = [...operational, ...historical].reduce((s, r) => s + r.count, 0);
   return { operational, historical, total };
 }
 
-function operatorTouchesStore(op, storeNumber) {
-  return op.store_id === storeNumber
-    || op.home_store_id === storeNumber
-    || (op.serviced_store_ids || []).includes(storeNumber);
-}
+// Every operator naming this store in any of the three fields that can hold one.
+const operatorStoreQuery = (storeNumber) => ({
+  $or: [{ store_id: storeNumber }, { home_store_id: storeNumber }, { serviced_store_ids: storeNumber }],
+});
 
 // Repoints every operator field that names the old store. Done as a read + bulkUpdate
 // rather than updateMany because serviced_store_ids is an array that has to be rewritten
 // element-wise, not overwritten.
 async function moveOperators(fromStore, toStore) {
-  const all = await base44.entities.Operator.list();
-  const touched = all.filter((o) => operatorTouchesStore(o, fromStore));
+  const touched = await base44.entities.Operator.filter(operatorStoreQuery(fromStore));
   if (touched.length === 0) return 0;
 
   await base44.entities.Operator.bulkUpdate(touched.map((o) => ({

@@ -44,7 +44,9 @@ export async function createTransferRecord({
 // Transfers waiting to be picked up in this store. Excludes customer suspends and
 // anything already claimed, so two lanes can never pull the same sale twice.
 export async function listPendingTransfers(storeId) {
-  const all = await base44.entities.SuspendedTransaction.filter({ status: "suspended" });
+  // A lane with no store still reads every suspended sale: its match is "store blank",
+  // which the check below covers.
+  const all = await base44.entities.SuspendedTransaction.filter({ status: "suspended", ...(storeId ? { store_id: storeId } : {}) });
   return all
     .filter((r) => isTransferId(r.suspend_id) && (r.store_id || "") === (storeId || ""))
     .sort((a, b) => new Date(b.created_date) - new Date(a.created_date));

@@ -40,9 +40,8 @@ export default function PXEBootstrapDialog({ register, open, onOpenChange }) {
     if (!open || !register) return;
     let cancelled = false;
     (async () => {
-      const all = await base44.entities.HardwareLibrary.list();
+      const active = await base44.entities.HardwareLibrary.filter({ active: { $ne: false } });
       if (cancelled) return;
-      const active = all.filter(p => p.active !== false);
       setProfiles(active);
       // The relay usually sits on the backend VLAN, not on the PXE controller, so
       // the terminal's boot entry has to point at the store's registered relay URL.

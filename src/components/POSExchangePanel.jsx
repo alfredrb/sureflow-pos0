@@ -32,8 +32,7 @@ export default function ExchangePanel({ operator, products, loadData, toast, onP
     setSearching(true);
     setOrigTx(null); setReturnSel({}); setReplaceCart([]);
     // Allow looking up completed OR partially-refunded (still "completed") transactions
-    const results = await base44.entities.Transaction.filter({ transaction_id: lookupId });
-    const valid = results.filter(t => t.status === "completed");
+    const valid = await base44.entities.Transaction.filter({ transaction_id: lookupId, status: "completed" });
     if (valid.length === 0) toast({ title: "Not Found", description: "No eligible transaction with that ID", variant: "destructive" });
     else { setOrigTx(valid[0]); setStep("select"); }
     setSearching(false);
