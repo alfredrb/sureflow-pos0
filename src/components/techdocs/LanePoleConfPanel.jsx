@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import CodeBlock from "@/components/techdocs/CodeBlock";
 import { poleConfForRegister } from "@/lib/bootStatusCodes";
 import { getAdminAccess } from "@/lib/adminAccess";
@@ -19,7 +20,7 @@ export default function LanePoleConfPanel() {
   );
 
   useEffect(() => {
-    base44.entities.Register.list().then((r) => setRegisters(scopeRegisters(access, r)));
+    listAll(base44.entities.Register).then((r) => setRegisters(scopeRegisters(access, r)));
   }, [access]);
 
   const register = registers.find((r) => r.id === selected) || registers[0] || null;

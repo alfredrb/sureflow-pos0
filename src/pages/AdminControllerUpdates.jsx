@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import { GitBranch, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
@@ -23,7 +24,7 @@ export default function AdminControllerUpdates() {
       base44.entities.RelayUpdate.list("-created_date", 100),
       base44.entities.RelayUpdateAssignment.list("-created_date", 500),
       base44.entities.Store.filter({ status: "active" }),
-      base44.entities.LaneMaintenanceWindow.list(),
+      listAll(base44.entities.LaneMaintenanceWindow),
     ]);
     setReleases(rels);
     setAssignments(asg);

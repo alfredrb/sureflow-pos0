@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { base44 } from "@/api/base44Client";
+import { listAll } from "@/lib/listAll";
 
 const POLL_INTERVAL_MS = 30000;
 const TIMEOUT_MS = 5000;
@@ -39,7 +40,7 @@ export function useRelayPolling(stores) {
     // Snapshots first — this is the source that works for every store.
     let snapshots = [];
     try {
-      snapshots = await base44.entities.RelayStatusSnapshot.list();
+      snapshots = await listAll(base44.entities.RelayStatusSnapshot);
     } catch {
       snapshots = [];
     }

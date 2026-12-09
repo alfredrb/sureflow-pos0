@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { base44 } from "@/api/base44Client";
+import { listAll } from "@/lib/listAll";
 import { Users } from "lucide-react";
 import SCOLaneCard from "@/components/remote/SCOLaneCard";
 
@@ -13,7 +14,7 @@ export default function SCOLanesSection({ lanes }) {
   const load = useCallback(async () => {
     try {
       const [displayRows, reqs] = await Promise.all([
-        base44.entities.CustomerDisplayState.list(),
+        listAll(base44.entities.CustomerDisplayState),
         base44.entities.SCOAssistanceRequest.filter({ status: "pending" }, "-created_date", 50),
       ]);
       const st = {};

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import { readState, isStale } from "@/lib/customerDisplayState";
 
 // Monitor-side subscriber. Runs in the SECOND Chromium window on the lane and follows
@@ -38,7 +39,7 @@ export default function useCustomerDisplayFeed(registerId) {
     let alive = true;
     const load = async () => {
       try {
-        const all = await base44.entities.CustomerDisplay.list("sort_order");
+        const all = await listAll(base44.entities.CustomerDisplay, { sort: "sort_order" });
         if (!alive) return;
         setSlides(
           (all || []).filter(

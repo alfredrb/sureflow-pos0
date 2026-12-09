@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import { useRealtimeSync } from "@/hooks/useRealtimeSync";
 import { PackageX, Search, Eye, TrendingDown, Inbox, Trash2, RotateCcw, Send, DollarSign } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -42,7 +43,7 @@ export default function AdminClaims() {
       const [c, l, p] = await Promise.all([
         base44.entities.Claim.list("-date_created", 500),
         base44.entities.ProfitLoss.list("-date", 500),
-        base44.entities.Product.list(),
+        listAll(base44.entities.Product),
       ]);
       setClaims(c); setLosses(l); setProducts(p);
     } catch (e) { toast({ title: "Error", description: "Failed to load claims", variant: "destructive" }); }

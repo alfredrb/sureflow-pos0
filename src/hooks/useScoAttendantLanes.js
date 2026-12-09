@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { base44, invalidateEntity } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 
 // Live state of every self-checkout lane a cashiered register oversees: the lanes
 // themselves (Register.attendant_register_id), their published display state, and
@@ -21,7 +22,7 @@ export default function useScoAttendantLanes(registerId) {
       const ids = new Set(scoLanes.map((l) => l.register_id));
       const [reqs, displayRows] = await Promise.all([
         base44.entities.SCOAssistanceRequest.filter({ status: "pending" }, "-created_date", 50),
-        base44.entities.CustomerDisplayState.list(),
+        listAll(base44.entities.CustomerDisplayState, { query: { register_id: { $in: [...ids] } } }),
       ]);
       setRequests(reqs.filter((q) => ids.has(q.register_id)));
       const st = {};

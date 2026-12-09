@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -33,7 +34,7 @@ export default function AdminCheckRegister() {
     const [list, blockList, registers] = await Promise.all([
       base44.entities.CheckPayment.list("-created_date", 500),
       base44.entities.CheckBlockList.filter({ status: "active" }),
-      base44.entities.Register.list(),
+      listAll(base44.entities.Register),
     ]);
     // A cheque is a store's own money owed, so the ledger is scoped to the store that
     // took it. The BLOCK LIST stays chain-wide on purpose: a writer who bounced a

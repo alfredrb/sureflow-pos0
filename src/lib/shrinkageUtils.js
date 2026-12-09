@@ -1,4 +1,5 @@
 import { base44 } from "@/api/base44Client";
+import { listAll } from "@/lib/listAll";
 import { scopeLPRecords, scopeBySku } from "@/lib/lpScope";
 import { scopeCatalogToAccess } from "@/lib/storeCatalog";
 
@@ -21,7 +22,7 @@ export async function loadShrinkageIncidents(access) {
     base44.entities.Claim.list("-created_date", 1000),
     base44.entities.Investigation.list("-created_date", 500),
     base44.entities.InventoryReconciliation.list("-date", 200),
-    base44.entities.Product.list(),
+    listAll(base44.entities.Product),
   ]);
 
   const prods = scopeCatalogToAccess(access, allProds);

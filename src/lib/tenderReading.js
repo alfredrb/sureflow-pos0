@@ -5,6 +5,7 @@
 // Shared by the Action Code 3 slip so the maths lives in one place.
 
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 
 // Order the tenders print in on the slip.
 export const READING_TENDERS = [
@@ -35,7 +36,7 @@ async function resolveRegisterId(entered) {
   if (exact.length > 0) return raw;
   const digits = raw.replace(/\D/g, "");
   if (!digits) return raw;
-  const all = await base44.entities.Register.list();
+  const all = await listAll(base44.entities.Register);
   const hit = all.find((r) => String(r.register_id || "").replace(/\D/g, "") === String(Number(digits)))
     || all.find((r) => String(r.register_id || "").replace(/\D/g, "").endsWith(digits));
   return hit?.register_id || raw;
