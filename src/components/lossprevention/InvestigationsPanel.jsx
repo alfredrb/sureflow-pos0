@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import { Plus, FolderSearch, Sparkles, Search, Trash2, LayoutList, LayoutGrid } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -56,7 +57,7 @@ export default function InvestigationsPanel({ access, refreshKey, onOpenInvestig
     setMovingId(null);
   };
 
-  useEffect(() => { base44.entities.Operator.list().then(list => setSupervisors(list.filter(o => o.status !== "inactive" && (o.role === "csm" || o.role === "manager")))).catch(() => {}); }, []);
+  useEffect(() => { listAll(base44.entities.Operator, { query: { status: { $ne: "inactive" }, role: { $in: ["csm", "manager"] } } }).then(list => setSupervisors(list.filter(o => o.status !== "inactive" && (o.role === "csm" || o.role === "manager")))).catch(() => {}); }, []);
 
   const handleDelete = async () => {
     if (!deleteTarget) return;

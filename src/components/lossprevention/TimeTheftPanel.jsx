@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
 import moment from "moment";
@@ -40,7 +41,7 @@ export default function TimeTheftPanel({ access, fromDate, toDate, onStartInvest
       const [d, e, o, r] = await Promise.all([
         base44.entities.TimeClockDiscrepancy.list("-detected_at", 500),
         base44.entities.TimeClockEntry.list("-clock_in", 1000),
-        base44.entities.Operator.list(),
+        listAll(base44.entities.Operator),
         base44.entities.PositionPayRate.list(),
       ]);
       // Time-clock records identify a person, not a store, so the boundary is drawn

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { base44 } from "@/api/base44Client";
+import { listAll } from "@/lib/listAll";
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from "recharts";
 
 const COLORS = ["#ef4444", "#f97316", "#f59e0b", "#eab308", "#84cc16", "#10b981", "#06b6d4", "#3b82f6", "#6366f1", "#a855f7"];
@@ -17,7 +18,7 @@ export default function StolenItemsTrendChart({ rangeDays = 30 }) {
       try {
         const [invs, prods] = await Promise.all([
           base44.entities.Investigation.list("-created_date", 500),
-          base44.entities.Product.list(),
+          listAll(base44.entities.Product),
         ]);
         const skuCategory = {};
         (prods || []).forEach((p) => { if (p.sku && p.category) skuCategory[p.sku] = p.category; });

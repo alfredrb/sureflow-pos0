@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import { logAuditEvent } from "@/lib/auditLogger";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -40,7 +41,7 @@ export default function PXEBootstrapDialog({ register, open, onOpenChange }) {
     if (!open || !register) return;
     let cancelled = false;
     (async () => {
-      const active = await base44.entities.HardwareLibrary.filter({ active: { $ne: false } });
+      const active = await listAll(base44.entities.HardwareLibrary, { query: { active: { $ne: false } } });
       if (cancelled) return;
       setProfiles(active);
       // The relay usually sits on the backend VLAN, not on the PXE controller, so

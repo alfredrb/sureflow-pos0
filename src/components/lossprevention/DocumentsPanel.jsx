@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -88,7 +89,7 @@ export default function DocumentsPanel({ logs = [], audits = [], registers = [] 
   const { toast } = useToast();
   const adminName = (() => { try { return JSON.parse(sessionStorage.getItem("admin_operator"))?.full_name || "Admin"; } catch { return "Admin"; } })();
 
-  useEffect(() => { base44.entities.Operator.list().then(setOperators).catch(() => {}); }, []);
+  useEffect(() => { listAll(base44.entities.Operator).then(setOperators).catch(() => {}); }, []);
   useEffect(() => { base44.entities.Investigation.list("-updated_date", 200).then(list => setInvestigations(list.filter(i => i.status !== "closed"))).catch(() => {}); }, []);
 
   const set = (doc, k, v) => setForms(f => ({ ...f, [doc]: { ...f[doc], [k]: v } }));

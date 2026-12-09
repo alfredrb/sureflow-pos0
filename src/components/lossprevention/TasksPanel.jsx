@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -51,7 +52,7 @@ export default function TasksPanel({ access }) {
   useEffect(() => { load(); }, [access]);
 
   useEffect(() => {
-    base44.entities.Operator.list().then(list => setSupervisors(list.filter(o => o.status !== "inactive" && (o.role === "csm" || o.role === "manager")))).catch(() => {});
+    listAll(base44.entities.Operator, { query: { status: { $ne: "inactive" }, role: { $in: ["csm", "manager"] } } }).then(list => setSupervisors(list.filter(o => o.status !== "inactive" && (o.role === "csm" || o.role === "manager")))).catch(() => {});
   }, []);
 
   const filtered = useMemo(() => {

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import { Utensils, RefreshCw, CheckCircle2, Search, Clock, AlertTriangle, ShieldCheck, Loader2, FolderSearch } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -49,7 +50,7 @@ export default function MealExceptionsPanel({ access, fromDate, toDate, onStartI
         base44.entities.Shift.list("-date", 1000),
         base44.entities.TimeClockEntry.list("-clock_in", 1000),
         base44.entities.RegisterLog.list("-created_date", 1000),
-        base44.entities.Operator.list(),
+        listAll(base44.entities.Operator),
       ]);
       // A meal exception is about a person's break, not a lane, so the store
       // boundary runs through the operator — the same rule payroll uses. Scoping the

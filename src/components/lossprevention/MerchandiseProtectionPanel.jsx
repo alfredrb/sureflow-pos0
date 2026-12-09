@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import { Plus, Edit2, Trash2, Ban, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -42,7 +43,7 @@ export default function MerchandiseProtectionPanel({ access }) {
     try {
       const [p, prods, excls] = await Promise.all([
         base44.entities.MerchandiseProtectionPlan.list("-created_date", 300),
-        base44.entities.Product.list(),
+        listAll(base44.entities.Product),
         base44.entities.ProtectionExclusion.list(),
       ]);
       // A plan changes how an item is protected on the shelf, so a store may only

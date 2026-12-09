@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import { useRealtimeSync } from "@/hooks/useRealtimeSync";
 import { Search, Package, RefreshCw, Eye } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -35,7 +36,7 @@ export default function SerializedInventoryPanel({ access, fromDate, toDate }) {
     try {
       const [recs, prods] = await Promise.all([
         base44.entities.SerializedSale.list("-sale_date", 1000),
-        base44.entities.Product.list()
+        listAll(base44.entities.Product)
       ]);
       // A serialized unit names an item, so the store boundary runs through the
       // catalog: a store tracks the serials it actually sells.

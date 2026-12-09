@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import { Search, Paperclip } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,7 +27,7 @@ export default function FeedbackEvidencePicker({ open, onClose, onAttach }) {
 
   useEffect(() => {
     if (open) {
-      base44.entities.Employee.list().then(setEmployees).catch(() => {});
+      listAll(base44.entities.Employee).then(setEmployees).catch(() => {});
       setSelectedEmpId(""); setRecords([]); setSelectedRecId(""); setSearch("");
     }
   }, [open]);
