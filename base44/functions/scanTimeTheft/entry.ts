@@ -1,4 +1,5 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import { listAll } from '../../shared/listAll.ts';
 
 // Automated time-theft check: scans TimeClockEntry records for missing clock-outs
 // and inconsistent shifts (overlong, overlapping, short, future clock-in), then logs
@@ -140,7 +141,7 @@ Deno.serve(async (req) => {
     const [entries, existing, operators, payRates] = await Promise.all([
       base44.asServiceRole.entities.TimeClockEntry.list("-clock_in", 1000),
       base44.asServiceRole.entities.TimeClockDiscrepancy.list("-detected_at", 500),
-      base44.asServiceRole.entities.Operator.list(),
+      listAll(base44.asServiceRole.entities.Operator),
       base44.asServiceRole.entities.PositionPayRate.list(),
     ]);
 

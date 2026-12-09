@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import { FileText, FolderOpen, Printer, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
@@ -19,8 +20,9 @@ export default function EmployeeInvestigationsTab({ employee }) {
     let mounted = true;
     (async () => {
       try {
-        const all = await base44.entities.Investigation.list();
         const opId = employee.operator_id;
+        // With an operator ID, only that operator's cases are read; the test below still decides.
+        const all = await listAll(base44.entities.Investigation, opId ? { query: { $or: [{ operator_id: opId }, { "linked_operators.operator_id": opId }] } } : {});
         const matched = (all || []).filter(inv => inv.operator_id === opId || (inv.linked_operators || []).some(l => l.operator_id === opId));
         if (mounted) setInvestigations(matched);
       } catch (e) {

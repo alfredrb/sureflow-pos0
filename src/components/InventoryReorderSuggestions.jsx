@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
+import { listAll } from "@/lib/listAll";
 import { AlertTriangle, TrendingDown } from "lucide-react";
 
 export default function InventoryReorderSuggestions() {
@@ -15,7 +16,7 @@ export default function InventoryReorderSuggestions() {
       const [transactions, peakTimes, products] = await Promise.all([
         base44.entities.Transaction.list("-created_date", 1000),
         base44.entities.PeakTime.filter({ peak_level: "high" }),
-        base44.entities.Product.list()
+        listAll(base44.entities.Product)
       ]);
 
       const peakHours = [...new Set(peakTimes.map(p => p.hour))];

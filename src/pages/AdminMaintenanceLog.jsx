@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import { useRealtimeSync } from "@/hooks/useRealtimeSync";
 import { Wrench, Plus, Pencil, Trash2, Search, Download, CheckCircle, Clock, Loader } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -66,8 +67,8 @@ export default function AdminMaintenanceLog() {
     try {
       const [data, regs, ops] = await Promise.all([
         base44.entities.MaintenanceLog.list("-service_date", 200),
-        base44.entities.Register.list(),
-        base44.entities.Operator.list(),
+        listAll(base44.entities.Register),
+        listAll(base44.entities.Operator, { query: { role: "technician", status: "active" } }),
       ]);
       setLogs(data);
       setRegisters(regs);

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
+import { listAll } from "@/lib/listAll";
 import { DollarSign, AlertCircle } from "lucide-react";
 
 export default function RegisterCashDashboard() {
@@ -52,7 +53,7 @@ export default function RegisterCashDashboard() {
   useEffect(() => {
     (async () => {
       try {
-        const regs = await base44.entities.Register.list();
+        const regs = await listAll(base44.entities.Register);
         setRegisters(regs);
 
         const balances = {};

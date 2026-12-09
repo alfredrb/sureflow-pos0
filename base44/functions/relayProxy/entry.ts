@@ -1,4 +1,5 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import { listAll } from '../../shared/listAll.ts';
 
 // relayProxy — server-side passthrough to a store's Local Relay.
 //
@@ -140,7 +141,7 @@ export default async function (req: Request): Promise<Response> {
     // A store's token is only ever sent to that store's own registered relay address.
     // The address in the request is matched against the Store records, so a caller
     // cannot point the proxy at another host and have a credential attached.
-    const stores = await base44.asServiceRole.entities.Store.filter({});
+    const stores = await listAll(base44.asServiceRole.entities.Store);
     const registeredStore = (url) =>
       stores.find((s) => s.relay_url && normalizeBase(s.relay_url) === normalizeBase(url)) || null;
 

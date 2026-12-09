@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import { useRealtimeSync } from "@/hooks/useRealtimeSync";
 import { Plus, Edit2, Trash2, Search, AlertTriangle, Download, Upload, Tag, Clock, ShieldCheck, ScanLine } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -66,7 +67,7 @@ const parseCSV = (text) => {
 const importFromCSV = async (file, opts, onDone) => {
   const { isVendor, vendorCompanyId, defaultStoreId } = opts || {};
   const rows = parseCSV(await file.text());
-  const existing = await base44.entities.Product.list();
+  const existing = await listAll(base44.entities.Product);
   const bySku = {};
   existing.forEach(p => { if (p.sku) (bySku[p.sku] ||= []).push(p); });
   let created = 0, updated = 0, skipped = 0;
@@ -119,7 +120,7 @@ export default function AdminInventory() {
   useEffect(() => { loadCategories(); }, []);
 
   const load = async () => {
-    let prods = await base44.entities.Product.list();
+    let prods = await listAll(base44.entities.Product);
     // A store-scoped admin sees their own store's items plus the shared chain catalog,
     // never another store's local items — the same rule the lanes use.
     prods = scopeCatalogToAccess(access, prods);

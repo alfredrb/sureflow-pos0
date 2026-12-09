@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import { Monitor, Wrench, AlertTriangle, CheckCircle2 } from "lucide-react";
 
 export default function SystemHealthPanel() {
@@ -10,7 +11,7 @@ export default function SystemHealthPanel() {
   const load = async () => {
     try {
       const [regs, logs] = await Promise.all([
-        base44.entities.Register.list(),
+        listAll(base44.entities.Register),
         base44.entities.MaintenanceLog.list("-service_date", 50),
       ]);
       setRegisters(regs);

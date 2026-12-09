@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import { PackageX, TrendingDown, Ban, Search, ShieldCheck } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -22,7 +23,7 @@ export default function ClaimsAuditPanel({ access, fromDate, toDate }) {
       const [c, l, p] = await Promise.all([
         base44.entities.Claim.list("-date_created", 1000),
         base44.entities.ProfitLoss.list("-date", 1000),
-        base44.entities.Product.list(),
+        listAll(base44.entities.Product),
       ]);
       // Claims and disposals name an item, so the store boundary runs through the
       // catalog: a store only audits returns on the items it carries, and can only

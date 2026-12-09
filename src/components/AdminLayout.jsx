@@ -101,13 +101,13 @@ export default function AdminLayout() {
         base44.entities.CashPickup.list("-created_date", 1000),
         base44.entities.Robbery.list("-created_date", 1000),
         base44.entities.RegisterLog.list("-created_date", 1000),
-        base44.entities.Operator.list()
+        base44.entities.Operator.count()
       ]);
       const exportData = {
         timestamp: new Date().toISOString(),
         transactions: transactions.length, deposits: deposits.length, audits: audits.length,
         advances: advances.length, pickups: pickups.length, robberies: robberies.length,
-        logs: logs.length, operators: operators.length,
+        logs: logs.length, operators,
         data: { transactions, deposits, audits, advances, pickups, robberies, logs }
       };
       const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: "application/json" });
