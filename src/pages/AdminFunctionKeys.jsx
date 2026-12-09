@@ -61,7 +61,7 @@ export default function AdminFunctionKeys() {
   const [settings, setSettings] = useState(null);
   const { toast } = useToast();
 
-  const load = async () => { setKeys((await base44.entities.FunctionKey.list("key_number")).sort((a, b) => a.key_number - b.key_number)); setLoading(false); };
+  const load = async () => { setKeys(await base44.entities.FunctionKey.list("key_number")); setLoading(false); };
   useEffect(() => { load(); }, []);
   useEffect(() => { base44.entities.StoreSettings.list().then(list => setSettings(list[0] || null)); }, []);
 

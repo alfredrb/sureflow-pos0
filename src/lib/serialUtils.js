@@ -69,8 +69,8 @@ export async function addStockSerials({ sku, productName, serials, addedBy }) {
 // True if a serialized unit with this sku + serial is currently "sold" (out in the world).
 export async function findSoldSerial(sku, serial) {
   if (!sku || !serial) return null;
-  const recs = await base44.entities.SerializedSale.filter({ sku, serial_number: serial });
-  return recs.find(r => r.status === "sold") || null;
+  const recs = await base44.entities.SerializedSale.filter({ sku, serial_number: serial, status: "sold" });
+  return recs[0] || null;
 }
 
 export async function isSerialSoldForSku(sku, serial) {

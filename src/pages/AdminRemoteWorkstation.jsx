@@ -349,10 +349,9 @@ export default function AdminRemoteWorkstation() {
   // force the operator out. Runs on every poll cycle.
   const checkAutoLogouts = async () => {
     try {
-      const regs = await base44.entities.Register.list();
+      const regs = await base44.entities.Register.filter({ remote_logout_requested: true });
       const now = Date.now();
       const due = regs.filter(r =>
-        r.remote_logout_requested === true &&
         r.remote_logout_requested_at &&
         (now - new Date(r.remote_logout_requested_at).getTime()) >= 10 * 60 * 1000
       );
