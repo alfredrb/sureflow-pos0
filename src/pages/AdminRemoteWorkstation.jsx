@@ -65,7 +65,8 @@ export default function AdminRemoteWorkstation() {
       if (pollRef.current) clearInterval(pollRef.current);
       return;
     }
-    // Poll every 5 seconds for live updates when auto-refresh is on
+    // Live updates arrive through the subscriptions below. This 30 second pass is the
+    // fallback for a missed event, and runs the 10 minute remote sign-off check.
     const refresh = async () => {
       await checkAutoLogouts();
       await new Promise(resolve => setTimeout(resolve, 300));
@@ -86,12 +87,12 @@ export default function AdminRemoteWorkstation() {
       await loadCashLimitAlerts();
       setLastRefresh(new Date());
     };
-    pollRef.current = setInterval(refresh, 5000);
+    pollRef.current = setInterval(refresh, 30000);
     return () => clearInterval(pollRef.current);
   }, [autoRefresh]);
 
   // Realtime subscriptions: refresh the relevant dataset the instant an alert is
-  // created, updated, or resolved — instead of waiting up to 5s for the next poll.
+  // created, updated, or resolved — instead of waiting up to 30s for the next poll.
   useEffect(() => {
     const unsubs = [];
     try {

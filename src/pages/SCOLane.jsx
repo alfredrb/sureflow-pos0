@@ -110,7 +110,7 @@ export default function SCOLane() {
   useEffect(() => {
     if (!register) return;
     const unsub = base44.entities.Register.subscribe(() => refreshRegister());
-    const poll = setInterval(refreshRegister, 5000);
+    const poll = setInterval(refreshRegister, 30000);
     return () => { unsub(); clearInterval(poll); };
   }, [!!register, refreshRegister]);
 
