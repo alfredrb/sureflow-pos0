@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import { useRealtimeSync } from "@/hooks/useRealtimeSync";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,7 +31,7 @@ export default function AdminPayrollReport() {
     try {
       const [ent, ops, rates, budgets] = await Promise.all([
         base44.entities.TimeClockEntry.list("-clock_in", 1000),
-        base44.entities.Operator.list(),
+        listAll(base44.entities.Operator),
         base44.entities.PositionPayRate.list("-created_date", 50),
         base44.entities.StoreBudget.list("-month", 100)
       ]);

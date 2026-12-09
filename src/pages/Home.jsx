@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Monitor, Settings, ShoppingCart, Users, Package, Receipt, Keyboard, Network, Percent, Calendar, Lock, Store, Loader2, Clock } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { listAll } from "@/lib/listAll";
 import { verifyOperatorCredentials, verifyPinOnly, ALL_ROLES } from "@/lib/operatorAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -58,7 +59,7 @@ export default function Home() {
   };
 
   useEffect(() => {
-    base44.entities.Operator.list().then(setOperators).catch(() => {});
+    listAll(base44.entities.Operator).then(setOperators).catch(() => {});
   }, []);
 
   useEffect(() => {

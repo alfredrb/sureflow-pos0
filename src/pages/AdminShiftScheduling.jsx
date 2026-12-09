@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import { useRealtimeSync } from "@/hooks/useRealtimeSync";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -73,7 +74,7 @@ export default function AdminShiftScheduling() {
       const [shiftData, opData, regData, templateData, peakData, swapReqs, availData, rateData, budgetData] = await Promise.all([
         base44.entities.Shift.list("-date", 100),
         base44.entities.Operator.filter({ status: "active" }),
-        base44.entities.Register.list(),
+        listAll(base44.entities.Register),
         base44.entities.ShiftTemplate.list("-created_date", 100),
         base44.entities.PeakTime.list("-created_date", 500),
         base44.entities.ShiftSwapRequest.filter({ status: "approved" }),

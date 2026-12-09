@@ -35,14 +35,17 @@ export default function AdminStores() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    base44.entities.Register.list().then(setRegisters).catch(() => setRegisters([]));
+    // One row per store with its lane count, counted by the server.
+    base44.entities.Register.aggregate({ groupBy: "store_id" })
+      .then((res) => setRegisters(res.rows))
+      .catch(() => setRegisters([]));
   }, []);
 
   // Lane footprint per store, so the directory shows real size without a drill-down.
   const laneCounts = useMemo(() => {
     const counts = {};
     (registers || []).forEach((r) => {
-      if (r.store_id) counts[r.store_id] = (counts[r.store_id] || 0) + 1;
+      if (r.store_id) counts[r.store_id] = r.count;
     });
     return counts;
   }, [registers]);

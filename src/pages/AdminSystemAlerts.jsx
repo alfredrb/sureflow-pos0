@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import { useRealtimeSync } from "@/hooks/useRealtimeSync";
 import { Siren, AlertTriangle, AlertCircle, Bell, Plus, RefreshCw, CheckCircle, Package, Monitor, ShieldAlert, Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -36,7 +37,7 @@ export default function AdminSystemAlerts() {
     try {
       const [logged, registers, products, emergencies, cashAlerts] = await Promise.all([
         base44.entities.SystemAlert.list("-created_date", 200),
-        base44.entities.Register.list(),
+        listAll(base44.entities.Register),
         base44.entities.Product.filter({ status: "active" }),
         base44.entities.EmergencyAlert.filter({ status: "active" }),
         base44.entities.CashLimitAlert.filter({ status: "active" }),

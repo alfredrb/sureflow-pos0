@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
+import { listAll } from "@/lib/listAll";
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from "recharts";
 import { Package, DollarSign, ShoppingCart, TrendingUp } from "lucide-react";
 
@@ -22,7 +23,7 @@ export default function AdminVendorInsights() {
     (async () => {
       try {
         const [allProds, allTxns] = await Promise.all([
-          base44.entities.Product.list(),
+          listAll(base44.entities.Product),
           base44.entities.Transaction.list("-created_date", 1000),
         ]);
         const mine = isVendor ? allProds.filter(p => (p.vendor_company_id || "") === companyId) : allProds;
