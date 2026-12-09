@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import { useRealtimeSync } from "@/hooks/useRealtimeSync";
 import { ClipboardCheck, Search, Save, CheckCircle2, AlertTriangle, History, Package, ChevronDown, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -28,7 +29,7 @@ export default function AdminInventoryReconciliation() {
     if (!silent) setLoading(true);
     try {
       const [prods, hist] = await Promise.all([
-        base44.entities.Product.list(),
+        listAll(base44.entities.Product),
         base44.entities.InventoryReconciliation.list("-date", 50),
       ]);
       // Count the shelf you actually have: own-store items plus the shared chain catalog.

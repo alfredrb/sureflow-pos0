@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import { useRealtimeSync } from "@/hooks/useRealtimeSync";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -27,7 +28,7 @@ export default function AdminEODReports() {
 
   const loadReports = async () => {
     try {
-      const data = await base44.entities.EODReport.list("-report_date");
+      const data = await listAll(base44.entities.EODReport, { sort: "-report_date" });
       setReports(data);
       setLoading(false);
     } catch (e) {

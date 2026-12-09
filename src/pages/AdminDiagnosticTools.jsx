@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import { useRealtimeSync } from "@/hooks/useRealtimeSync";
 import { Activity, RefreshCw, Printer, ScanLine, Wallet, Monitor, Server, Wifi, WifiOff, Wrench, CheckCircle, XCircle, Loader2, Zap, RotateCcw, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -32,7 +33,7 @@ export default function AdminDiagnosticTools() {
     if (!silent) setLoading(true);
     try {
       const [regs, regLogs] = await Promise.all([
-        base44.entities.Register.list(),
+        listAll(base44.entities.Register),
         base44.entities.RegisterLog.list("-created_date", 50),
       ]);
       setRegisters(regs);

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import { useRealtimeSync } from "@/hooks/useRealtimeSync";
 import { Network, Wifi, WifiOff, Monitor, RefreshCw, Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,7 +11,7 @@ export default function AdminNetwork() {
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
 
-  const load = async () => { setRegisters(await base44.entities.Register.list()); setLoading(false); };
+  const load = async () => { setRegisters(await listAll(base44.entities.Register)); setLoading(false); };
   useEffect(() => { load(); }, []);
   useRealtimeSync("Register", load, { intervalMs: 15000 });
 

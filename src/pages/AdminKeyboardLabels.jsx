@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import { Button } from "@/components/ui/button";
 import { Printer, Tags } from "lucide-react";
 import KeycapLabelSheet from "@/components/keyboard/KeycapLabelSheet";
@@ -11,7 +12,7 @@ export default function AdminKeyboardLabels() {
   useEffect(() => {
     (async () => {
       const [all, keys] = await Promise.all([
-        base44.entities.KeyboardLayout.list(),
+        listAll(base44.entities.KeyboardLayout),
         base44.entities.FunctionKey.list(),
       ]);
       setLayouts(all.filter((l) => l.active !== false));

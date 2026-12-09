@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useToast } from "@/components/ui/use-toast";
@@ -22,7 +23,7 @@ export default function AdminCustomerDisplay() {
   const storeId = access.storeScope === "all" ? "" : (access.storeScope[0] || "");
 
   const load = async () => {
-    const all = await base44.entities.CustomerDisplay.list("sort_order");
+    const all = await listAll(base44.entities.CustomerDisplay, { sort: "sort_order" });
     setSlides(storeId ? (all || []).filter(s => !s.store_id || s.store_id === storeId) : all || []);
     setLoading(false);
   };

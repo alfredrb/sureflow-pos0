@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import { useRealtimeSync } from "@/hooks/useRealtimeSync";
 import { Plus, Edit2, Trash2, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -24,7 +25,7 @@ export default function AdminDiscounts() {
   const load = async () => {
     const [discs, prods] = await Promise.all([
       base44.entities.DiscountType.list(),
-      base44.entities.Product.list()
+      listAll(base44.entities.Product)
     ]);
     setDiscounts(discs);
     setProducts(prods);

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import { useRealtimeSync } from "@/hooks/useRealtimeSync";
 import { ShieldAlert, RefreshCw, LayoutDashboard, Scale, FolderSearch, Sparkles, FileText, ListTodo, TrendingDown, Shield, Database, ChevronLeft, ChevronRight, AlertTriangle, Clock, RotateCcw, PackageX, ScanLine, BarChart3, Utensils, Archive, Hash, Unlock } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -79,7 +80,7 @@ export default function AdminLossPrevention() {
         base44.entities.RegisterLog.list("-created_date", 500),
         base44.entities.Transaction.list("-created_date", 500),
         base44.entities.CashAudit.list("-audit_date", 300),
-        base44.entities.Register.list(),
+        listAll(base44.entities.Register),
       ]);
       // Everything the workbench reasons over is scoped once, here — the panels all
       // read these three lists, so a store-level investigator can never rank or

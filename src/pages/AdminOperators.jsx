@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import { useRealtimeSync } from "@/hooks/useRealtimeSync";
 import { Plus, Edit2, Trash2, Search, UserCheck, UserX, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -46,7 +47,7 @@ export default function AdminOperators() {
 
   const load = async () => {
     try {
-      const data = await base44.entities.Operator.list();
+      const data = await listAll(base44.entities.Operator);
       setOperators(data);
     } catch (e) {
       if (e.message?.includes("Rate limit")) {

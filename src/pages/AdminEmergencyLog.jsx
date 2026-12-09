@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import { verifyPinOnly } from "@/lib/operatorAuth";
 import { useRealtimeSync } from "@/hooks/useRealtimeSync";
 import { AlertTriangle, Check, Clock, X, Archive, RotateCcw, Trash2, ShieldAlert, Loader2, ChevronDown, ChevronRight } from "lucide-react";
@@ -51,7 +52,7 @@ export default function AdminEmergencyLog() {
 
   useEffect(() => {
     loadAlerts();
-    base44.entities.Operator.list().then(ops => setOperators(ops || [])).catch(() => {});
+    listAll(base44.entities.Operator).then(ops => setOperators(ops || [])).catch(() => {});
   }, []);
   useRealtimeSync("EmergencyAlert", loadAlerts, { intervalMs: 10000 });
 
