@@ -3,6 +3,7 @@ import { base44 } from "@/api/data";
 import { printReceipt } from "@/lib/printReceipt";
 import { buildPanelReceiptProps } from "@/lib/posReceiptContext";
 import { normalizeTxId } from "@/lib/txLookupId";
+import { toSaleLine } from "@/lib/saleLines";
 import { ArrowLeftRight, Search, X, ScanLine } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -153,7 +154,7 @@ export default function ExchangePanel({ operator, products, loadData, toast, onP
       operator_id: operator.operator_id,
       operator_name: operator.full_name,
       register_id: sessionStorage.getItem("pos_register_num") || "REG-001",
-      items: replaceCart,
+      items: replaceCart.map(toSaleLine),
       subtotal: replaceValue,
       tax: netTax,
       total: diff,

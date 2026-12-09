@@ -2,6 +2,7 @@ import { useState } from "react";
 import { buildReceipt, commitSaleTransaction, lookupGiftCardTender, commitGiftCardSale } from "@/lib/posSaleCommit";
 import { appliedTotal, balanceDue, changeFrom, isSettled, primaryTender, tendersAllowed } from "@/lib/tenderSplit";
 import { submitOfflineSale } from "@/lib/offlineSale";
+import { toLogLine } from "@/lib/saleLines";
 import { collectSaleRating } from "@/lib/pinpadFlow";
 import { showChangeOnPole } from "@/lib/poleDisplayFlow";
 import { showSaleCompleteOnPole } from "@/lib/poleStates";
@@ -122,13 +123,7 @@ export default function usePosSaleCompletion({
       writeLog("transaction", `Sale completed — ${cart.length} item(s)`, {
         transaction_id: txId,
         transaction_total: total,
-        items: cart.map(item => ({
-          sku: item.sku, name: item.name, qty: item.qty, price: item.price, total: item.total,
-          tax_rate: item.tax_rate,
-          discount_type: item.discount_type || null,
-          discount_percentage: item.discount_percentage || 0,
-          original_price: item.original_price || item.price,
-        })),
+        items: cart.map(toLogLine),
       });
       const receipt = buildReceipt({ ...receiptBase, loyaltyMember, newBalance });
       setReceiptData(receipt);
@@ -214,7 +209,7 @@ export default function usePosSaleCompletion({
         loyaltyMember, loyaltyAppliedAmount, rewardsEarned, rewardsConfirmedOnPinpad,
       });
       toast({ title: "Sale Complete", description: `Transaction ${txId} — Paid with gift card` });
-      writeLog("transaction", `Sale completed — ${cart.length} item(s)`, { transaction_id: txId, transaction_total: total, items: cart });
+      writeLog("transaction", `Sale completed — ${cart.length} item(s)`, { transaction_id: txId, transaction_total: total, items: cart.map(toLogLine) });
       const receipt = buildReceipt({ ...receiptBase, loyaltyMember, newBalance });
       setReceiptData(receipt);
       setLastReceipt(receipt);

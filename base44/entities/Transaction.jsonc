@@ -38,6 +38,29 @@
           },
           "total": {
             "type": "number"
+          },
+          "tax_rate": {
+            "type": "number",
+            "description": "Tax rate (percent) charged on this line at sale time; 0 on a tax-exempt sale. Returns and exchanges give back tax from this rate rather than from the product's current one, so it has to stay on the sale."
+          },
+          "discount_type": {
+            "type": "string",
+            "description": "Name of the discount applied to this line, or price_match / price_override when the price was set by hand. Blank = sold at full price."
+          },
+          "discount_percentage": {
+            "type": "number",
+            "description": "Percent taken off this line. 0 when there was no discount, or when the price was matched or overridden to a set amount."
+          },
+          "original_price": {
+            "type": "number",
+            "description": "Unit price before any discount, price match or override. Equals price on a full-price line."
+          },
+          "serial_numbers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Serial numbers captured for a serialized item, one per unit sold."
           }
         }
       }

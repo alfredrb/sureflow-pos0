@@ -1,4 +1,5 @@
 import { queueOfflineSale } from "@/lib/relayClient";
+import { toSaleLine } from "@/lib/saleLines";
 
 /**
  * Hands a completed offline sale to the relay outbox. The relay uploads it to the
@@ -11,10 +12,7 @@ export async function submitOfflineSale({ txId, operator, registerId, cart, subt
     operator_id: operator?.operator_id || "",
     operator_name: operator?.full_name || "",
     register_id: registerId,
-    items: cart.map((i) => ({
-      sku: i.sku, name: i.name, qty: i.qty, price: i.price, total: i.total,
-      ...(i.serialized ? { serialized: true, serial_numbers: i.serial_numbers } : {}),
-    })),
+    items: cart.map(toSaleLine),
     subtotal, tax, total,
     payment_method: paymentMethod,
     tenders: tenders.length ? tenders : [{ method: paymentMethod, amount: amountTendered }],

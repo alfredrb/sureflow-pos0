@@ -1,5 +1,6 @@
 import { base44 } from "@/api/data";
 import { recordSerializedSales } from "@/lib/serialUtils";
+import { toSaleLine } from "@/lib/saleLines";
 
 // Shared shape of every receipt the POS shows/prints after a sale.
 export function buildReceipt({
@@ -67,15 +68,7 @@ export async function commitSaleTransaction({
     operator_id: operator.operator_id,
     operator_name: operator.full_name,
     register_id: registerId,
-    items: cart.map(item => ({
-      sku: item.sku, name: item.name, qty: item.qty, price: item.price, total: item.total,
-      // tax_rate must persist on the sale so refunds can return the tax charged.
-      tax_rate: item.tax_rate || 0,
-      discount_type: item.discount_type || null,
-      discount_percentage: item.discount_percentage || 0,
-      original_price: item.original_price || item.price,
-      ...(item.serialized ? { serialized: true, serial_numbers: item.serial_numbers } : {}),
-    })),
+    items: cart.map(toSaleLine),
     subtotal, tax, total,
     payment_method: paymentMethod,
     // Full breakdown of a split sale. payment_method above stays the primary

@@ -565,6 +565,7 @@ export default async function (req: Request): Promise<Response> {
     const failures: any[] = [];
     // Stock deltas are applied as movements so concurrent stores never clobber each other.
     const stockDeltas: Record<string, number> = {};
+    const SALE_LINE_FIELDS = ['sku', 'name', 'qty', 'price', 'total', 'tax_rate', 'discount_type', 'discount_percentage', 'original_price', 'serial_numbers'];
 
     for (const sale of sales) {
       const txId = String(sale?.transaction_id || '').trim();
@@ -580,7 +581,12 @@ export default async function (req: Request): Promise<Response> {
           continue;
         }
 
-        const items = Array.isArray(sale.items) ? sale.items : [];
+        // Keep only what a sale line has a place for on the record. A lane on an
+        // older build still sends its in-memory markers, which were being dropped
+        // silently at save.
+        const items = (Array.isArray(sale.items) ? sale.items : []).map((it: any) =>
+          Object.fromEntries(SALE_LINE_FIELDS.filter((f) => it?.[f] !== undefined).map((f) => [f, it[f]]))
+        );
         await db.Transaction.create({
           transaction_id: txId,
           sale_date: sale.sale_date || now,
