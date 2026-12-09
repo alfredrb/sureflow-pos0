@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import { useRealtimeSync } from "@/hooks/useRealtimeSync";
 import { UserCog, Search, UserPlus, Ban } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -26,8 +27,8 @@ export default function AdminEmployeeManager() {
   const load = async () => {
     try {
       const [data, ops] = await Promise.all([
-        base44.entities.Employee.list(),
-        base44.entities.Operator.list().catch(() => []),
+        listAll(base44.entities.Employee),
+        listAll(base44.entities.Operator).catch(() => []),
       ]);
       const scoped = scopeByOperator(access, ops, data);
       setEmployees(scoped);

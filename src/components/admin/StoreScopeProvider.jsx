@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import { getAdminAccess } from "@/lib/adminAccess";
 import {
   ALL_STORES, defaultActiveStore, isSelectionAllowed, loadActiveStore,
@@ -23,7 +24,7 @@ export function StoreScopeProvider({ adminOperator, children }) {
     let alive = true;
     (async () => {
       try {
-        const list = await base44.entities.Store.list();
+        const list = await listAll(base44.entities.Store);
         if (alive) setStores(list || []);
       } catch (e) {
         if (alive) setStores([]);
@@ -61,7 +62,7 @@ export function StoreScopeProvider({ adminOperator, children }) {
       setActiveStoreId,
       isChainWide: access.storeScope === ALL_STORES,
       refreshStores: async () => {
-        try { setStores((await base44.entities.Store.list()) || []); } catch (e) {}
+        try { setStores(await listAll(base44.entities.Store)); } catch (e) {}
       },
     };
   }, [baseAccess, activeStoreId, stores, loadingStores, adminOperator]);

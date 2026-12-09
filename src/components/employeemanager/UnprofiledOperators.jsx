@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import { UserPlus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -19,8 +20,8 @@ export default function UnprofiledOperators({ open, onClose, onCreated }) {
     setLoading(true);
     try {
       const [ops, emps] = await Promise.all([
-        base44.entities.Operator.list(),
-        base44.entities.Employee.list(),
+        listAll(base44.entities.Operator),
+        listAll(base44.entities.Employee),
       ]);
       const empOpIds = new Set((emps || []).map(e => e.operator_id).filter(Boolean));
       // Only offer profiles for people inside the active store scope.

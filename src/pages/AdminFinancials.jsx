@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import { useRealtimeSync } from "@/hooks/useRealtimeSync";
 import { TrendingUp, TrendingDown, DollarSign, Wallet, Scale, Target, PiggyBank, ArrowUp, ArrowDown, Briefcase, AlertCircle } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
@@ -66,10 +67,10 @@ export default function AdminFinancials() {
     try {
       const [t, p, l, e, ops, rates, sets, budgets] = await Promise.all([
         base44.entities.Transaction.list("-created_date", 2000),
-        base44.entities.Product.list(),
+        listAll(base44.entities.Product),
         base44.entities.ProfitLoss.list("-date", 2000),
         base44.entities.TimeClockEntry.list("-clock_in", 2000),
-        base44.entities.Operator.list(),
+        listAll(base44.entities.Operator),
         base44.entities.PositionPayRate.list("-created_date", 50),
         base44.entities.StoreSettings.list(),
         base44.entities.StoreBudget.list("-month", 100),

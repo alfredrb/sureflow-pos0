@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import { useRealtimeSync } from "@/hooks/useRealtimeSync";
 import { Building2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -40,8 +41,8 @@ export default function AdminFacilityManagement() {
     if (!silent) setLoading(true);
     const [reqs, regs, ops] = await Promise.all([
       base44.entities.FacilityRequest.list("-created_date", 300),
-      base44.entities.Register.list(),
-      base44.entities.Operator.list(),
+      listAll(base44.entities.Register),
+      listAll(base44.entities.Operator),
     ]);
     setRequests(isHQ ? reqs : reqs.filter((r) => !homeStore || r.store_id === homeStore));
     setRegisters(homeStore && !isHQ ? regs.filter((r) => r.store_id === homeStore) : regs);

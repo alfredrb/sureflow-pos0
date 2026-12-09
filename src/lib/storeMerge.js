@@ -1,4 +1,5 @@
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 
 // Every entity that carries a store number, split by what should happen to it when a
 // store CLOSES. The split is the whole point of this module:
@@ -68,7 +69,7 @@ const operatorStoreQuery = (storeNumber) => ({
 // rather than updateMany because serviced_store_ids is an array that has to be rewritten
 // element-wise, not overwritten.
 async function moveOperators(fromStore, toStore) {
-  const touched = await base44.entities.Operator.filter(operatorStoreQuery(fromStore));
+  const touched = await listAll(base44.entities.Operator, { query: operatorStoreQuery(fromStore) });
   if (touched.length === 0) return 0;
 
   await base44.entities.Operator.bulkUpdate(touched.map((o) => ({

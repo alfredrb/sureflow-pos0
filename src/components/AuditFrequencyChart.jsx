@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
+import { listAll } from "@/lib/listAll";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 
 export default function AuditFrequencyChart() {
@@ -12,10 +13,9 @@ export default function AuditFrequencyChart() {
 
   const loadAuditData = async () => {
     try {
-      const [audits, registers, operators] = await Promise.all([
+      const [audits, operators] = await Promise.all([
         base44.entities.CashAudit.list("-audit_date", 500),
-        base44.entities.Register.list(),
-        base44.entities.Operator.list()
+        listAll(base44.entities.Operator)
       ]);
 
       // Calculate 30 days ago

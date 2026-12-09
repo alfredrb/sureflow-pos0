@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import { Monitor, Loader2, Wifi, WifiOff, Settings, AlertTriangle, Keyboard, Grid3x3 } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { Input } from "@/components/ui/input";
@@ -65,7 +66,7 @@ export default function POSLogin() {
   useEffect(() => {
     const t = setInterval(() => setTime(new Date()), 1000);
     // Load operators for shift lookup
-    base44.entities.Operator.list().then(ops => setOperators(ops)).catch(() => {});
+    listAll(base44.entities.Operator).then(ops => setOperators(ops)).catch(() => {});
     // Load active store announcements for the login screen
     base44.entities.Announcement.list("-created_date", 50).then(all => {
       const now = new Date();
@@ -155,7 +156,7 @@ export default function POSLogin() {
     setConfigUnlocked(true);
     setConfigLoading(true);
     const [registers, ip] = await Promise.all([
-      base44.entities.Register.list(),
+      listAll(base44.entities.Register),
       getLocalIP()
     ]);
     setAvailableRegisters(registers);
@@ -178,7 +179,7 @@ export default function POSLogin() {
       const res = await verifyOperatorCredentials(configId, configPin, { roles: CONFIG_ROLES, requireActive: true });
       if (res.ok) {
         const [registers, ip] = await Promise.all([
-          base44.entities.Register.list(),
+          listAll(base44.entities.Register),
           getLocalIP()
         ]);
         setAvailableRegisters(registers);

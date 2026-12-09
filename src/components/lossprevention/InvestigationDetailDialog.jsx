@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -56,8 +57,8 @@ export default function InvestigationDetailDialog({ value, storeId = "", onClose
   const { toast } = useToast();
 
   // Only the operators and products the pickers below can offer.
-  useEffect(() => { base44.entities.Operator.filter({ status: { $ne: "inactive" } }).then(setOperators).catch(() => {}); }, []);
-  useEffect(() => { base44.entities.Product.filter({ status: { $ne: "discontinued" } }).then(setProducts).catch(() => {}); }, []);
+  useEffect(() => { listAll(base44.entities.Operator, { query: { status: { $ne: "inactive" } } }).then(setOperators).catch(() => {}); }, []);
+  useEffect(() => { listAll(base44.entities.Product, { query: { status: { $ne: "discontinued" } } }).then(setProducts).catch(() => {}); }, []);
 
   useEffect(() => {
     if (!value) return;
@@ -237,7 +238,7 @@ export default function InvestigationDetailDialog({ value, storeId = "", onClose
     });
     if (!deltas.length) return;
     try {
-      const all = await base44.entities.Product.list();
+      const all = await listAll(base44.entities.Product, { query: { sku: { $in: deltas.map((d) => d.sku) } } });
       const bySku = {};
       all.forEach(p => { if (p.sku) bySku[p.sku] = p; });
       await Promise.all(deltas.map(({ sku, delta }) => {

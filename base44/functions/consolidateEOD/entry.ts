@@ -1,4 +1,5 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import { listAll } from '../../shared/listAll.ts';
 
 // End of Day consolidation.
 //
@@ -19,10 +20,13 @@ Deno.serve(async (req) => {
 
     const today = new Date().toISOString().split("T")[0];
 
+    // Only sales that can belong to today are read: dated today, or written today. The
+    // exact day test below still decides which ones count.
+    const svc = base44.asServiceRole.entities;
     const [transactions, registers, existing] = await Promise.all([
-      base44.asServiceRole.entities.Transaction.list(),
-      base44.asServiceRole.entities.Register.list(),
-      base44.asServiceRole.entities.EODReport.list(),
+      listAll(svc.Transaction, { query: { $or: [{ sale_date: { $gte: today } }, { created_date: { $gte: today } }] } }),
+      listAll(svc.Register),
+      listAll(svc.EODReport, { query: { report_date: today } }),
     ]);
 
     // register_id on a transaction is the register's OWN id string (REG-01), not the
