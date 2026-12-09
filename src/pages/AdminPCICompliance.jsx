@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
+import { listAll } from "@/lib/listAll";
 import { ShieldCheck, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import PCIScoreHeader from "@/components/pci/PCIScoreHeader";
@@ -19,11 +20,11 @@ export default function AdminPCICompliance() {
     setLoading(true);
     const [audits, registers, transactions, operators, stores, saved, user] = await Promise.all([
       base44.entities.AuditTrail.list("-created_date", 500),
-      base44.entities.Register.list(),
+      listAll(base44.entities.Register),
       base44.entities.Transaction.list("-created_date", 200),
-      base44.entities.Operator.list(),
-      base44.entities.Store.list(),
-      base44.entities.PCIControl.list(),
+      listAll(base44.entities.Operator),
+      listAll(base44.entities.Store),
+      listAll(base44.entities.PCIControl),
       base44.auth.me().catch(() => null),
     ]);
     setMe(user);
@@ -35,7 +36,7 @@ export default function AdminPCICompliance() {
     const missing = PCI_REQUIREMENTS.filter((r) => !saved.some((s) => s.control_id === r.control_id));
     if (missing.length) {
       await base44.entities.PCIControl.bulkCreate(missing.map((r) => ({ ...r, status: "in_progress" })));
-      list = await base44.entities.PCIControl.list();
+      list = await listAll(base44.entities.PCIControl);
     }
     setControls([...list].sort((a, b) => a.requirement - b.requirement));
     setLoading(false);

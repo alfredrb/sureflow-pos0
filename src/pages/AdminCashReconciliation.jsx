@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import { useRealtimeSync } from "@/hooks/useRealtimeSync";
 import { Button } from "@/components/ui/button";
 import { TillCheckoutModal, TillCheckinModal } from "@/components/TillCheckModals";
@@ -70,15 +71,16 @@ export default function AdminCashReconciliation() {
   const loadData = async () => {
     try {
       const [depositsData, registersData, advancesData, pickupsData, robberiesData, auditsData, alertsData, logData, tillsData] = await Promise.all([
-        base44.entities.EODCashDeposit.list("-report_date"),
-        base44.entities.Register.list(),
-        base44.entities.CashAdvance.list("-created_date"),
-        base44.entities.CashPickup.list("-created_date"),
-        base44.entities.Robbery.list("-created_date"),
+        // The money totals below need every record, so these page through all of them.
+        listAll(base44.entities.EODCashDeposit, { sort: "-report_date" }),
+        listAll(base44.entities.Register),
+        listAll(base44.entities.CashAdvance, { sort: "-created_date" }),
+        listAll(base44.entities.CashPickup, { sort: "-created_date" }),
+        listAll(base44.entities.Robbery, { sort: "-created_date" }),
         base44.entities.CashAudit.list("-audit_date", 200),
         base44.entities.CashLimitAlert.list("-triggered_at", 100),
         base44.entities.RegisterLog.list("-created_date", 500),
-        base44.entities.TillCheckout.list("-checkout_date"),
+        listAll(base44.entities.TillCheckout, { sort: "-checkout_date" }),
       ]);
       setRaw({
         deposits: depositsData,

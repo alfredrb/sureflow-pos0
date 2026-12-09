@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import { useRealtimeSync } from "@/hooks/useRealtimeSync";
 import { Users, Package, Monitor, DollarSign, ShoppingCart, AlertTriangle, Bell, Siren, Wrench, HardDrive, ShieldAlert, Percent, RotateCcw, FolderSearch, Award, Gift, Scale, SlidersHorizontal, TrendingUp, Tag, Clock, Barcode, Boxes, ClipboardList, TrendingDown, Ban, Fingerprint, PackageMinus } from "lucide-react";
 import ShiftCalendarView from "@/components/ShiftCalendarView";
@@ -50,10 +51,10 @@ export default function AdminDashboard() {
     // Fetch sequentially to avoid bursting concurrent requests past the API rate limit.
     // Registers load first because records written before store_id existed are resolved
     // to their store through the lane they were rung on.
-    const allRegisters = await base44.entities.Register.list();
+    const allRegisters = await listAll(base44.entities.Register);
     const registers = scopeRegisters(access, allRegisters);
-    const operators = scopeOperators(access, await base44.entities.Operator.list());
-    const products = scopeCatalogToAccess(access, await base44.entities.Product.list());
+    const operators = scopeOperators(access, await listAll(base44.entities.Operator));
+    const products = scopeCatalogToAccess(access, await listAll(base44.entities.Product));
     const transactions = scopeRecords(access, allRegisters, await base44.entities.Transaction.list("-created_date", 50));
     const alerts = await base44.entities.EmergencyAlert.filter({ status: "active" });
     const sysAlerts = await base44.entities.SystemAlert.filter({ status: "active" });
@@ -61,11 +62,11 @@ export default function AdminDashboard() {
     const regLogs = scopeRecords(access, allRegisters, await base44.entities.RegisterLog.list("-created_date", 200));
     const investigations = await base44.entities.Investigation.list("-created_date", 200);
     const loyaltyMembers = await base44.entities.LoyaltyMember.count({ status: "active" });
-    const giftcards = scopeRecords(access, allRegisters, await base44.entities.GiftCard.list());
+    const giftcards = scopeRecords(access, allRegisters, await listAll(base44.entities.GiftCard));
     const audits = scopeRecords(access, allRegisters, await base44.entities.CashAudit.list("-audit_date", 200));
     const serializedInStock = await base44.entities.SerializedStock.count({ status: "in_stock" });
     const claims = await base44.entities.Claim.list("-date_created", 200);
-    const profitLoss = await base44.entities.ProfitLoss.list();
+    const profitLossSum = await base44.entities.ProfitLoss.aggregate({ sum: ["amount"] });
     const noReceiptBlocked = await base44.entities.NoReceiptCustomer.count({ disabled: true });
     const timeTheftFlags = await base44.entities.TimeClockDiscrepancy.count({ status: "open" });
     const appVersions = await base44.entities.AppVersion.list("-release_date", 1);
@@ -93,7 +94,7 @@ export default function AdminDashboard() {
     const serializedProducts = products.filter(p => p.serialized).length;
     const openClaims = claims.filter(c => c.status === "open").length;
     const claimsValue = claims.filter(c => c.status === "open").reduce((s, c) => s + (Number(c.total_cost) || 0), 0);
-    const profitLossTotal = profitLoss.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+    const profitLossTotal = profitLossSum.rows[0]?.sum_amount || 0;
     const shrinkageLoss = totalStolen + profitLossTotal;
     const appVersion = appVersions[0]?.version || "—";
     const fourteenAgo = new Date(Date.now() - 13 * 24 * 3600 * 1000);

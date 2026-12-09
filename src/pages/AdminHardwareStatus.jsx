@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { base44 } from "@/api/data";
+import { listAll } from "@/lib/listAll";
 import { Link } from "react-router-dom";
 import { useRelayPolling } from "@/hooks/useRelayPolling";
 import { logAuditEvent } from "@/lib/auditLogger";
@@ -43,13 +44,13 @@ export default function AdminHardwareStatus() {
     if (!silent) setLoading(true);
     try {
       const [st, regs, sus, creds, logs, sets, wins, mtasks, upd, cmds] = await Promise.all([
-        base44.entities.Store.list(),
-        base44.entities.Register.list(),
-        base44.entities.StoreRelaySetup.list(),
+        listAll(base44.entities.Store),
+        listAll(base44.entities.Register),
+        listAll(base44.entities.StoreRelaySetup),
         base44.entities.RelayCredential.filter({ status: "active" }),
         base44.entities.RelaySyncLog.list("-synced_at", 200),
         base44.entities.StoreSettings.list(),
-        base44.entities.LaneMaintenanceWindow.list(),
+        listAll(base44.entities.LaneMaintenanceWindow),
         base44.entities.LaneMaintenanceTask.list("-created_date", 300),
         base44.entities.RelayUpdateAssignment.list("-created_date", 300),
         base44.entities.RelayCommand.list("-created_date", 200),

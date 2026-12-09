@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
+import { listAll } from "@/lib/listAll";
 import { Monitor, ShieldAlert, Check, X, Clock, Wifi, WifiOff, RefreshCw, AlertTriangle, CheckCircle, XCircle, DollarSign, Eye } from "lucide-react";
 import TransactionDetailDialog from "@/components/TransactionDetailDialog";
 import CSMApprovalStatus, { getActiveCsmApprovals } from "@/components/admin/CSMApprovalStatus";
@@ -137,7 +138,7 @@ export default function AdminRemoteWorkstation() {
 
   const loadRegisters = async () => {
     try {
-      const regs = await base44.entities.Register.list();
+      const regs = await listAll(base44.entities.Register);
       setRegisters(regs);
     } catch (e) {
       console.error("Error loading registers:", e);
@@ -177,7 +178,7 @@ export default function AdminRemoteWorkstation() {
 
   const loadOperators = async () => {
     try {
-      const ops = await base44.entities.Operator.list();
+      const ops = await listAll(base44.entities.Operator);
       setOperators(ops);
     } catch (e) {
       console.error("Error loading operators:", e);
@@ -188,7 +189,7 @@ export default function AdminRemoteWorkstation() {
     try {
       // Pull each lane's own recent history instead of the newest 100 chain-wide, which
       // let one busy lane crowd every other lane's sign-on out of the window.
-      const regs = await base44.entities.Register.list();
+      const regs = await listAll(base44.entities.Register);
       const perLane = await Promise.all(regs.map(r =>
         base44.entities.RegisterLog.filter({ register_id: r.register_id }, "-created_date", 50)
       ));
@@ -349,7 +350,7 @@ export default function AdminRemoteWorkstation() {
   // force the operator out. Runs on every poll cycle.
   const checkAutoLogouts = async () => {
     try {
-      const regs = await base44.entities.Register.filter({ remote_logout_requested: true });
+      const regs = await listAll(base44.entities.Register, { query: { remote_logout_requested: true } });
       const now = Date.now();
       const due = regs.filter(r =>
         r.remote_logout_requested_at &&
