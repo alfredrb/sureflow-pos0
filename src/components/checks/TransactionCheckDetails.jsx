@@ -23,8 +23,8 @@ export default function TransactionCheckDetails({ tx }) {
   useEffect(() => {
     let active = true;
     if (!numbers.length) { setChecks([]); return; }
-    Promise.all(numbers.map((n) => base44.entities.CheckPayment.filter({ check_number: n })))
-      .then((lists) => { if (active) setChecks(lists.flat()); })
+    base44.entities.CheckPayment.filter({ check_number: { $in: [...new Set(numbers)] } })
+      .then((list) => { if (active) setChecks(list); })
       .catch(() => {});
     return () => { active = false; };
   }, [numbers.join(",")]);

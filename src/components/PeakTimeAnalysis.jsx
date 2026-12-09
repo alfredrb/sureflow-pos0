@@ -90,8 +90,8 @@ Return JSON with "hours" (array of {day_of_week, hour, peak_level, required_staf
 
       // Delete old peak times in batches.
       const all = await base44.entities.PeakTime.list("-created_date", 1000);
-      for (let i = 0; i < all.length; i += 100) {
-        await Promise.all(all.slice(i, i + 100).map(p => base44.entities.PeakTime.delete(p.id)));
+      for (let i = 0; i < all.length; i += 500) {
+        await base44.entities.PeakTime.deleteMany({ id: { $in: all.slice(i, i + 500).map(p => p.id) } });
       }
 
       const now = new Date().toISOString();
