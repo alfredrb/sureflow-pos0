@@ -9,7 +9,7 @@ function GridHeading({ title, count, children }) {
     <div className="mb-3 flex items-center gap-2">
       <h2 className="font-heading text-lg font-bold text-foreground">{title}</h2>
       {children}
-      <span className="ml-auto text-xs tabular-nums text-muted-foreground">{count}</span>
+      <span className="ml-auto text-xs font-medium tabular-nums text-foreground/70">{count}</span>
     </div>
   );
 }
@@ -39,7 +39,7 @@ export default function RegistersTab({ groups, alertCount, scoLanes, cashieredRe
           <div className="mb-7">
             <GridHeading title="Self-Checkout Lanes" count={plural(scoLanes.length, "lane")}>
               {scoPending.length > 0 && (
-                <span className="rounded-full bg-destructive px-2 py-0.5 text-[11px] font-bold text-destructive-foreground animate-pulse">
+                <span className="rounded-full bg-critical px-2 py-0.5 text-[11px] font-bold text-critical-foreground animate-pulse motion-reduce:animate-none">
                   {scoPending.length} need{scoPending.length === 1 ? "s" : ""} help
                 </span>
               )}

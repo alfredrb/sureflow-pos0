@@ -10,13 +10,13 @@ export default function AlertsBottomSheet({ groups, count }) {
   const Icon = count > 0 ? BellRing : Bell;
 
   return (
-    <div className="sticky bottom-0 z-10 mt-auto rounded-t-3xl bg-brand text-brand-foreground shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.35)]">
+    <div className="sticky bottom-0 z-10 mt-auto rounded-t-3xl bg-brand text-brand-foreground">
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="w-full px-5 pt-2.5 pb-5 text-left">
         <span className="mx-auto mb-3 block h-1 w-12 rounded-full bg-brand-foreground/60" />
         <span className="flex items-center justify-between">
           <span className="font-heading text-lg font-bold">Active alerts</span>
           <span className="relative">
-            <Icon className={`w-6 h-6 ${count > 0 ? "animate-pulse" : ""}`} />
+            <Icon className={`w-6 h-6 ${count > 0 ? "animate-pulse motion-reduce:animate-none" : ""}`} />
             {count > 0 && (
               <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-card px-1 text-[11px] font-bold text-brand">{count}</span>
             )}

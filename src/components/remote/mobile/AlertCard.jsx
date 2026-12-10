@@ -6,7 +6,7 @@ import { TONE } from "@/lib/remoteMobile";
 
 const ACTION = {
   primary: "bg-brand text-brand-foreground",
-  danger: "border border-destructive/30 text-destructive",
+  danger: "border border-critical/30 text-critical",
   plain: "border border-border text-foreground",
 };
 
@@ -15,7 +15,7 @@ const ACTION = {
 export default function AlertCard({ alert, tone }) {
   const t = TONE[tone];
   return (
-    <motion.div layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, ease: "easeOut" }}
+    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, ease: "easeOut" }}
       className={`bg-card text-card-foreground rounded-xl border-l-4 ${t.bar} p-4 shadow-sm`}>
       <div className="flex items-start justify-between gap-3">
         <p className="font-heading font-bold text-base leading-tight min-w-0 break-words">{alert.title}</p>

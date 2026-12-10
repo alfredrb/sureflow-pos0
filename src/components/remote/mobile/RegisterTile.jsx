@@ -17,9 +17,9 @@ export default function RegisterTile({ name, tile, onOpen }) {
         </span>
         <Icon className={`w-4 h-4 flex-shrink-0 ${t.text}`} />
       </span>
-      <span className="mt-auto pt-3 font-heading text-[22px] font-bold leading-none tracking-tight text-foreground">
-        {tile.value}
-        {tile.unit && <span className="ml-1 text-sm font-medium tracking-normal">{tile.unit}</span>}
+      <span className="mt-auto flex flex-wrap items-baseline gap-x-1 pt-3 font-heading text-xl font-bold leading-tight tracking-tight text-foreground">
+        <span className="min-w-0 break-words">{tile.value}</span>
+        {tile.unit && <span className="text-sm font-medium tracking-normal">{tile.unit}</span>}
       </span>
       <span className="mt-1.5 line-clamp-2 text-xs leading-snug text-muted-foreground">{tile.sub}</span>
     </button>

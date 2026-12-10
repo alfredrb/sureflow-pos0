@@ -23,7 +23,7 @@ export default function AssociateRow({ reg, op, detail, onOpen, onLogout }) {
       </button>
       {op && (
         <button type="button" onClick={() => onLogout(reg)}
-          className={`flex h-11 flex-shrink-0 items-center px-1 text-sm font-medium underline underline-offset-4 ${reg.remote_logout_requested ? "text-destructive" : "text-foreground"}`}>
+          className={`flex h-11 flex-shrink-0 items-center px-1 text-sm font-medium underline underline-offset-4 ${reg.remote_logout_requested ? "text-critical" : "text-foreground"}`}>
           {reg.remote_logout_requested ? "Force Logout" : "Logout"}
         </button>
       )}

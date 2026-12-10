@@ -1,7 +1,8 @@
 import React from "react";
+import { TONE } from "@/lib/remoteMobile";
 
 // Coverage at a glance: two "N of M" figures and one line that says whether it is enough.
-export default function StaffingSummaryCard({ title, stats, note, good }) {
+export default function StaffingSummaryCard({ title, stats, note, tone }) {
   return (
     <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
       <p className="font-heading text-base font-bold text-foreground">{title}</p>
@@ -15,7 +16,7 @@ export default function StaffingSummaryCard({ title, stats, note, good }) {
           </div>
         ))}
       </div>
-      <p className={`mt-3 text-sm font-medium ${good ? "text-success" : "text-destructive"}`}>{note}</p>
+      <p className={`mt-3 text-sm font-medium ${TONE[tone].text}`}>{note}</p>
     </div>
   );
 }

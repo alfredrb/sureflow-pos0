@@ -25,10 +25,12 @@
     --ring: 0 0% 3.9%;
     --brand: 221 83% 53%;
     --brand-foreground: 0 0% 100%;
-    --success: 142 72% 29%;
+    --success: 142 72% 27%;
     --success-foreground: 0 0% 100%;
-    --warning: 26 90% 37%;
+    --warning: 26 90% 33%;
     --warning-foreground: 0 0% 100%;
+    --critical: 0 72% 47%;
+    --critical-foreground: 0 0% 100%;
     --chart-1: 12 76% 61%;
     --chart-2: 173 58% 39%;
     --chart-3: 197 37% 24%;
@@ -75,6 +77,8 @@
     --success-foreground: 0 0% 9%;
     --warning: 38 92% 50%;
     --warning-foreground: 0 0% 9%;
+    --critical: 0 84% 60%;
+    --critical-foreground: 0 0% 9%;
     --chart-1: 220 70% 50%;
     --chart-2: 160 60% 45%;
     --chart-3: 30 80% 55%;

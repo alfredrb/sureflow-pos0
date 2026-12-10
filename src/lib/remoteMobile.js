@@ -6,7 +6,7 @@ import { SCO_REASONS } from "@/lib/scoAssist";
 import { getActiveCsmApprovals } from "@/components/admin/CSMApprovalStatus";
 
 export const TONE = {
-  critical: { bar: "border-l-destructive", text: "text-destructive", solid: "bg-destructive text-destructive-foreground" },
+  critical: { bar: "border-l-critical", text: "text-critical", solid: "bg-critical text-critical-foreground" },
   warn: { bar: "border-l-warning", text: "text-warning", solid: "bg-warning text-warning-foreground" },
   ok: { bar: "border-l-success", text: "text-success", solid: "bg-success text-success-foreground" },
   info: { bar: "border-l-brand", text: "text-brand", solid: "bg-brand text-brand-foreground" },
@@ -51,7 +51,8 @@ export function buildStaffing({ cashieredRegisters, scoLanes, getCurrentOperator
   const rows = cashieredRegisters.map((reg) => ({
     reg, op: getCurrentOperator(reg.register_id), lanes: lanesByStation[reg.register_id] || [],
   }));
-  const hosts = rows.filter((r) => r.reg.feature_attendant || r.lanes.length > 0);
+  // A store with no self-checkout lanes has no attendants, whatever a register is flagged as.
+  const hosts = rows.filter((r) => r.lanes.length > 0 || (r.reg.feature_attendant && scoLanes.length > 0));
   const others = rows.filter((r) => !hosts.includes(r));
   const signedOnHosts = hosts.filter((r) => r.op);
   return {
@@ -80,7 +81,7 @@ export function buildAlertGroups(d, on) {
 
   const groups = [
     {
-      key: "robbery", label: "ROBBERY ALERT", tone: "critical", total: d.robberies.length,
+      key: "robbery", label: "ROBBERY ALERT", tone: "critical",
       onAckAll: () => on.ackRobberies(d.robberies),
       items: d.robberies.map((r) => ({
         id: r.id, title: r.register_name || r.register_id, tag: "Robbery",
@@ -92,7 +93,7 @@ export function buildAlertGroups(d, on) {
       })),
     },
     {
-      key: "override", label: "Pending Override Requests", tone: "warn", total: d.pendingRequests.length,
+      key: "override", label: "Pending Override Requests", tone: "warn",
       items: d.pendingRequests.map((r) => ({
         id: r.id, title: r.register_id, tag: "Override", since: r.created_date,
         lines: [
@@ -106,7 +107,7 @@ export function buildAlertGroups(d, on) {
       })),
     },
     {
-      key: "sco", label: "Self-Checkout Lanes", tone: "critical", total: d.scoPending.length,
+      key: "sco", label: "Self-Checkout Lanes", tone: "critical",
       items: d.scoPending.map((q) => ({
         id: q.id, title: nameOf(q.register_id), tag: "Needs help", since: q.created_date,
         lines: [
@@ -117,7 +118,7 @@ export function buildAlertGroups(d, on) {
       })),
     },
     {
-      key: "cash", label: "CASH REQUESTS", tone: "ok", total: d.cashRequests.length,
+      key: "cash", label: "CASH REQUESTS", tone: "ok",
       items: d.cashRequests.map((r) => ({
         id: r.id, title: r.register_id, tag: "Cash", since: r.created_date,
         lines: [{ icon: DollarSign, text: r.detail }, { icon: User, text: r.operator_name || "Unknown" }],
@@ -125,7 +126,7 @@ export function buildAlertGroups(d, on) {
       })),
     },
     {
-      key: "audit", label: "MANDATORY AUDITS PENDING", tone: "critical", total: d.audits.length,
+      key: "audit", label: "MANDATORY AUDITS PENDING", tone: "critical",
       onAckAll: () => on.ackAudits(d.audits),
       items: d.audits.map((a) => ({
         id: a.id, title: a.register_name || a.register_id, tag: newIds.has(a.id) ? "Audit requested" : "Audit",
@@ -138,8 +139,8 @@ export function buildAlertGroups(d, on) {
       })),
     },
     {
-      key: "limit", label: "CASH LIMIT EXCEEDED", tone: "critical", total: activeLimits.length,
-      items: activeLimits.slice(0, 5).map((a) => ({
+      key: "limit", label: "CASH LIMIT EXCEEDED", tone: "critical",
+      items: activeLimits.map((a) => ({
         id: a.id, title: a.register_name, tag: "Cash limit",
         lines: [
           { icon: DollarSign, text: `${money(a.actual_cash)} counted` },
@@ -149,15 +150,15 @@ export function buildAlertGroups(d, on) {
       })),
     },
     {
-      key: "overtime", label: "SHIFT OVERTIME LOCKOUT", tone: "critical", total: overtime.length,
-      items: overtime.slice(0, 5).map((a) => ({
+      key: "overtime", label: "SHIFT OVERTIME LOCKOUT", tone: "critical",
+      items: overtime.map((a) => ({
         id: a.id, title: a.operator_name, tag: "Overtime",
         lines: [{ icon: AlertTriangle, text: "30+ min past shift" }, shiftLine(a)],
       })),
     },
     {
-      key: "break", label: "BREAK/LUNCH OVERDUE", tone: "warn", total: breaks.length,
-      items: breaks.slice(0, 5).map((a) => ({
+      key: "break", label: "BREAK/LUNCH OVERDUE", tone: "warn",
+      items: breaks.map((a) => ({
         id: a.id, title: a.operator_name, tag: a.alert_type === "break_overtime" ? "Break" : "Lunch",
         lines: [{ icon: AlertTriangle, text: `${a.alert_type === "break_overtime" ? "Break" : "Lunch"} overdue` }, shiftLine(a)],
       })),
@@ -167,7 +168,7 @@ export function buildAlertGroups(d, on) {
   // Lanes running under a turned CSM key are worth seeing, but nothing is waiting on them.
   const csm = getActiveCsmApprovals(d.logs);
   groups.push({
-    key: "csm", label: "CSM KEY APPROVED LANES", tone: "info", total: csm.length, informational: true,
+    key: "csm", label: "CSM KEY APPROVED LANES", tone: "info", informational: true,
     items: csm.map((l) => ({
       id: l.id, title: nameOf(l.register_id), tag: "CSM key", since: l.created_date,
       lines: [
@@ -177,5 +178,5 @@ export function buildAlertGroups(d, on) {
     })),
   });
 
-  return groups.filter((g) => g.total > 0);
+  return groups.map((g) => ({ ...g, total: g.items.length })).filter((g) => g.total > 0);
 }

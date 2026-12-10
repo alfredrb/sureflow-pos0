@@ -9,7 +9,7 @@ export default function ActiveAlerts({ groups }) {
 
   if (groups.length === 0) {
     return (
-      <div className="flex items-center gap-2.5 rounded-xl bg-brand-foreground/10 px-4 py-3.5 text-sm font-medium text-brand-foreground">
+      <div className="flex items-center gap-2.5 rounded-xl border border-brand-foreground/30 px-4 py-3.5 text-sm font-medium text-brand-foreground">
         <CircleCheck className="w-5 h-5 flex-shrink-0" /> No active alerts
       </div>
     );
@@ -20,7 +20,7 @@ export default function ActiveAlerts({ groups }) {
       {groups.map((g) => (
         <section key={g.key}>
           <div className="mb-2 flex items-center justify-between gap-3">
-            <h3 className="text-[11px] font-bold uppercase tracking-[0.12em] text-brand-foreground/80">{g.label} ({g.total})</h3>
+            <h3 className="text-[11px] font-bold uppercase tracking-[0.12em] text-brand-foreground">{g.label} ({g.total})</h3>
             {g.onAckAll && g.total > 1 && (
               <button type="button" onBlur={() => setConfirming(null)}
                 onClick={() => { if (confirming === g.key) g.onAckAll(); setConfirming(confirming === g.key ? null : g.key); }}
