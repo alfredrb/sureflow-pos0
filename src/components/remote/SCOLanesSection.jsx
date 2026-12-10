@@ -1,6 +1,5 @@
-import React, { useState, useEffect, useCallback } from "react";
-import { base44 } from "@/api/base44Client";
-import { listAll } from "@/lib/listAll";
+import React from "react";
+import { useScoLaneFeed } from "@/hooks/useScoLaneFeed";
 import { Users } from "lucide-react";
 import SCOLaneCard from "@/components/remote/SCOLaneCard";
 
@@ -8,33 +7,7 @@ import SCOLaneCard from "@/components/remote/SCOLaneCard";
 // grid: a customer-operated lane is watched (live cart, is the customer paying, is
 // it calling for help), not operated, so it reads nothing like a cashiered lane.
 export default function SCOLanesSection({ lanes }) {
-  const [states, setStates] = useState({});
-  const [requests, setRequests] = useState([]);
-
-  const load = useCallback(async () => {
-    try {
-      const [displayRows, reqs] = await Promise.all([
-        listAll(base44.entities.CustomerDisplayState),
-        base44.entities.SCOAssistanceRequest.filter({ status: "pending" }, "-created_date", 50),
-      ]);
-      const st = {};
-      displayRows.forEach((s) => { st[s.register_id] = s; });
-      setStates(st);
-      setRequests(reqs);
-    } catch (e) {
-      console.error("SCO lanes load error:", e);
-    }
-  }, []);
-
-  useEffect(() => {
-    load();
-    const unsubs = [];
-    try {
-      unsubs.push(base44.entities.CustomerDisplayState.subscribe(() => load()));
-      unsubs.push(base44.entities.SCOAssistanceRequest.subscribe(() => load()));
-    } catch {}
-    return () => unsubs.forEach((u) => { try { u(); } catch {} });
-  }, [load]);
+  const { states, requests } = useScoLaneFeed();
 
   if (!lanes || lanes.length === 0) return null;
 
