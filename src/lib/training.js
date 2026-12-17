@@ -54,6 +54,10 @@ export async function decideOverdueTraining({ operatorId, supervisorId, supervis
 export const isOverdue = (dueDate, today = storeToday()) => !!dueDate && dueDate < today;
 export const formatDue = (date) => (date ? moment(date).format("MMM D, YYYY") : "No due date");
 
+// Where one of the associate's own courses stands.
+export const courseStatus = (course) =>
+  course.completed_at ? "completed" : isOverdue(course.due_date) ? "overdue" : "due";
+
 // Mirrors the server rule: a role assignment reaches the course's own store (every
 // store when it has none); a named associate is assigned wherever they work.
 export const isAssigned = (course, op) =>

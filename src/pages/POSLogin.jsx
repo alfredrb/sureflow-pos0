@@ -20,6 +20,8 @@ import { resolveRelayFromStore } from "@/lib/laneRelayResolve";
 import { runSignOnUpdateNotices } from "@/lib/signOnUpdateNotice";
 import usePoleWelcome from "@/hooks/usePoleWelcome";
 import { storeToday } from "@/lib/storeDate";
+import POSTrainingDueDialog from "@/components/pos/POSTrainingDueDialog";
+import { fetchDueTraining } from "@/lib/training";
 
 export default function POSLogin() {
   const [operatorId, setOperatorId] = useState("");
@@ -53,6 +55,7 @@ export default function POSLogin() {
   const [overrideError, setOverrideError] = useState("");
   const [overrideLoading, setOverrideLoading] = useState(false);
   const [lunchLockout, setLunchLockout] = useState(null);
+  const [trainingDue, setTrainingDue] = useState(null); // { operator, courses }
   const [announcements, setAnnouncements] = useState([]);
   const [version, setVersion] = useState(VERSION_FALLBACK);
   const [versionOpen, setVersionOpen] = useState(false);
@@ -237,7 +240,7 @@ export default function POSLogin() {
   // Enter advances Operator ID -> PIN, then submits.
   useEffect(() => {
     if (loginMode !== "pinpad") return;
-    if (showConfig || conflict || lunchLockout || showShiftLookup || showTimeClock) return;
+    if (showConfig || conflict || lunchLockout || trainingDue || showShiftLookup || showTimeClock) return;
     const onKeyDown = (e) => {
       if (e.ctrlKey || e.altKey || e.metaKey) return;
       if (/^[0-9]$/.test(e.key)) { e.preventDefault(); handleKey(e.key); }
@@ -250,12 +253,28 @@ export default function POSLogin() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [loginMode, step, operatorId, pin, loading, showConfig, conflict, lunchLockout, showShiftLookup, showTimeClock]);
+  }, [loginMode, step, operatorId, pin, loading, showConfig, conflict, lunchLockout, trainingDue, showShiftLookup, showTimeClock]);
 
   useKeyClick();
 
   // Secondary prompts run through POSCredentialPinpad, which owns its own physical
   // keyboard handling — only one of them is ever on screen at a time.
+
+  const openRegister = async (op) => {
+    sessionStorage.setItem("pos_operator", JSON.stringify(op));
+    // 4960 behaviour: print the software-change notice before the register opens.
+    // Never throws, so a printer problem cannot keep a cashier from signing on.
+    await runSignOnUpdateNotices(op);
+    navigate("/pos/register");
+  };
+
+  // Last step of every sign-on path. Training still waiting holds the operator at the
+  // Training Due notice; overdue training needs a supervisor's decision there.
+  const finishSignOn = async (op) => {
+    const courses = await fetchDueTraining(op.operator_id, pin);
+    if (courses.length) { setTrainingDue({ operator: op, courses }); return; }
+    await openRegister(op);
+  };
 
   const handleLogin = async () => {
     setLoading(true);
@@ -324,11 +343,7 @@ export default function POSLogin() {
           setLoading(false);
           return;
         }
-        sessionStorage.setItem("pos_operator", JSON.stringify(op));
-        // 4960 behaviour: print the software-change notice before the register opens.
-        // Never throws, so a printer problem cannot keep a cashier from signing on.
-        await runSignOnUpdateNotices(op);
-        navigate("/pos/register");
+        await finishSignOn(op);
       }
     } catch (e) {
       toast({ title: "Error", description: "Login failed", variant: "destructive" });
@@ -370,11 +385,9 @@ export default function POSLogin() {
         override_operator_name: sup.full_name,
         override_action: "Dual Register Login"
       });
-      sessionStorage.setItem("pos_operator", JSON.stringify(op));
-      await runSignOnUpdateNotices(op);
       setConflict(null);
       setOverrideId(""); setOverridePin("");
-      navigate("/pos/register");
+      await finishSignOn(op);
     } catch (e) {
       setOverrideError("Override failed — try again");
     }
@@ -404,11 +417,9 @@ export default function POSLogin() {
         override_operator_name: sup.full_name,
         override_action: "Lunch Lockout Override",
       });
-      sessionStorage.setItem("pos_operator", JSON.stringify(op));
-      await runSignOnUpdateNotices(op);
       setLunchLockout(null);
       setOverrideId(""); setOverridePin("");
-      navigate("/pos/register");
+      await finishSignOn(op);
     } catch (e) {
       setOverrideError("Override failed — try again");
     }
@@ -582,6 +593,7 @@ export default function POSLogin() {
           onVersionClick={() => setVersionOpen(true)}
           onShowShiftLookup={() => setShowShiftLookup(true)}
           onShowTimeClock={() => setShowTimeClock(true)}
+          onTraining={() => navigate("/training")}
           onAdmin={() => navigate("/admin/login")}
           onConfig={handleConfigOpen}
         />
@@ -716,6 +728,18 @@ export default function POSLogin() {
             </button>
           </div>
         </div>
+      )}
+
+      {/* Training due at sign-on: a notice, plus a supervisor decision when overdue */}
+      {trainingDue && (
+        <POSTrainingDueDialog
+          operator={trainingDue.operator}
+          courses={trainingDue.courses}
+          registerId={registerNum}
+          onContinue={() => openRegister(trainingDue.operator)}
+          onTraining={() => navigate("/training")}
+          onCancel={() => { setTrainingDue(null); setStep("id"); setOperatorId(""); setPin(""); }}
+        />
       )}
 
       {/* Lunch Lockout Override Modal */}

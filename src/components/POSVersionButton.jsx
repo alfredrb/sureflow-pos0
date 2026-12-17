@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect } from "react";
-import { Calendar, Clock, LayoutDashboard, Lock, Power } from "lucide-react";
+import { Calendar, Clock, GraduationCap, LayoutDashboard, Lock, Power } from "lucide-react";
 import RebootCountdownOverlay from "@/components/pos/RebootCountdownOverlay";
 
 /**
@@ -12,6 +12,7 @@ export default function POSVersionButton({
   onVersionClick,
   onShowShiftLookup,
   onShowTimeClock,
+  onTraining,
   onAdmin,
   onConfig,
 }) {
@@ -53,6 +54,7 @@ export default function POSVersionButton({
   const items = [
     { icon: <Calendar className="w-3.5 h-3.5" />, label: "Shift Lookup", action: onShowShiftLookup },
     { icon: <Clock className="w-3.5 h-3.5" />, label: "Clock In/Out", action: onShowTimeClock },
+    { icon: <GraduationCap className="w-3.5 h-3.5" />, label: "Training", action: onTraining },
     { icon: <LayoutDashboard className="w-3.5 h-3.5" />, label: "Admin", action: onAdmin },
     { icon: <Lock className="w-3.5 h-3.5" />, label: "Configuration", action: onConfig },
     { icon: <Power className="w-3.5 h-3.5" />, label: "Reboot Lane", action: () => setRebootOpen(true) },
