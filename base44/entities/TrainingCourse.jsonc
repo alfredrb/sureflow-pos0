@@ -13,7 +13,7 @@
     "due_date": {
       "type": "string",
       "format": "date",
-      "description": "Date the course must be completed by (YYYY-MM-DD). The day after, anyone who has not finished it is overdue and needs a supervisor's approval to open a register."
+      "description": "Date the course must be completed by (YYYY-MM-DD). From the day after, anyone who has not finished it is overdue and needs a supervisor's decision to open a register."
     },
     "status": {
       "type": "string",
@@ -42,6 +42,10 @@
           "body": {
             "type": "string",
             "description": "Lesson text."
+          },
+          "link_url": {
+            "type": "string",
+            "description": "Optional link to a video or document that goes with the lesson (http or https)."
           }
         }
       }

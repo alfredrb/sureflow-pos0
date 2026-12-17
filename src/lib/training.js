@@ -7,6 +7,7 @@ import { storeToday } from "@/lib/storeDate";
 
 const SESSION_KEY = "training_session";
 
+export const POS_ROLES = ["cashier", "csm", "manager", "technician", "loss_prevention", "vendor"];
 export const POS_ROLE_LABELS = {
   cashier: "Cashier", csm: "CSM", manager: "Manager",
   technician: "Technician", loss_prevention: "Loss Prevention", vendor: "Vendor",
@@ -31,13 +32,22 @@ export async function trainingSignIn(operatorId, pin) {
   return data;
 }
 
-// Register sign-on check. Never throws: a failed check must not keep a cashier out.
-export async function fetchDueTraining(operatorId) {
+// Register sign-on check, proven with the credentials the operator just signed on with.
+// Never throws: a failed check must not keep a cashier out of the register.
+export async function fetchDueTraining(operatorId, pin) {
   try {
-    return (await trainingApi("due", { operator_id: operatorId })).courses || [];
+    return (await trainingApi("due", { operator_id: operatorId, pin })).courses || [];
   } catch {
     return [];
   }
+}
+
+// A supervisor's decision at sign-on. The server verifies their ID + PIN and records it.
+export async function decideOverdueTraining({ operatorId, supervisorId, supervisorPin, decision, registerId }) {
+  return trainingApi("decide", {
+    operator_id: operatorId, supervisor_id: String(supervisorId || "").trim(),
+    supervisor_pin: String(supervisorPin || "").trim(), decision, register_id: registerId || "",
+  });
 }
 
 // Overdue starts the day after the due date, on the store's own calendar.
@@ -50,11 +60,12 @@ export const isAssigned = (course, op) =>
   (course.assigned_operator_ids || []).includes(op.operator_id) ||
   ((course.assigned_roles || []).includes(op.role) && (!course.store_id || course.store_id === op.store_id));
 
-// One row per published course and assigned associate, with where they stand.
+// One row per published course and assigned active associate, with where they stand.
 export function buildAssignments(courses, operators, completions, today = storeToday()) {
   const doneAt = new Map(completions.map((c) => [`${c.course_id}|${c.operator_id}`, c.completed_at]));
+  const active = operators.filter((o) => o.status === "active");
   return courses.filter((c) => c.status === "published").flatMap((course) =>
-    operators.filter((op) => isAssigned(course, op)).map((operator) => {
+    active.filter((op) => isAssigned(course, op)).map((operator) => {
       const completedAt = doneAt.get(`${course.id}|${operator.operator_id}`) || "";
       const status = completedAt ? "completed" : isOverdue(course.due_date, today) ? "overdue" : "due";
       return { course, operator, completedAt, status };
@@ -72,3 +83,16 @@ export const countByStatus = (rows) => ({
   due: rows.filter((r) => r.status === "due").length,
   overdue: rows.filter((r) => r.status === "overdue").length,
 });
+
+// Who a course reaches, in words, for tables and the audit trail.
+export function assignmentSummary(course) {
+  const roles = (course.assigned_roles || []).map((r) => POS_ROLE_LABELS[r] || r);
+  const people = (course.assigned_operator_ids || []).length;
+  const parts = [];
+  if (roles.length) parts.push(roles.join(", "));
+  if (people) parts.push(`${people} selected associate${people === 1 ? "" : "s"}`);
+  return parts.join(" + ") || "Nobody yet";
+}
+
+// Only http(s) links are ever rendered as a lesson link.
+export const safeLink = (url) => (/^https?:\/\//i.test(String(url || "").trim()) ? String(url).trim() : "");

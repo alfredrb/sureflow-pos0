@@ -2,13 +2,19 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { throttledPinCheck } from '../../shared/operatorPin.ts';
 import { listAll } from '../../shared/listAll.ts';
 
-// The associate-facing side of training. Courses and completion records are admin-only
-// in the database, so an associate reaches them only through here: an Operator ID and
-// PIN open a short session, and a completion is written by the server for the signed-in
-// associate, never by the browser.
+// The associate-facing side of training. Courses, completions and supervisor decisions
+// are admin-only in the database, so an associate or a lane reaches them only through
+// here, and every answer is tied to verified credentials:
+//   sign_in / my_training / complete / sign_out - the training area (Operator ID + PIN
+//     open a short session; a completion is written for the signed-in associate).
+//   due    - the register's sign-on check, proven with the operator's own ID + PIN.
+//   decide - a supervisor's decision at sign-on, proven with the supervisor's ID + PIN.
 const SESSION_HOURS = 2;
+const SUPERVISOR_ROLES = ['csm', 'manager'];
 const bad = (error, status = 400) => Response.json({ error }, { status });
-const expired = () => Response.json({ ok: false, expired: true, error: 'Your training session has ended. Sign in again.' });
+const refused = (error, extra = {}) => Response.json({ ok: false, error, ...extra });
+const expired = () => refused('Your training session has ended. Sign in again.', { expired: true });
+const slow = () => new Promise((r) => setTimeout(r, 400)); // slows guessing
 
 // A role assignment reaches the course's own store (every store when the course has
 // none). A named associate is assigned wherever they work.
@@ -31,6 +37,9 @@ async function trainingFor(svc, op) {
     .sort((a, b) => String(a.due_date).localeCompare(String(b.due_date)));
 }
 
+const waitingFor = async (svc, op) =>
+  (await trainingFor(svc, op)).filter((c) => !c.completed_at).map((c) => ({ id: c.id, title: c.title, due_date: c.due_date }));
+
 const activeOperator = async (svc, operatorId) => {
   const id = String(operatorId || '').trim();
   if (!id) return null;
@@ -48,23 +57,69 @@ export default async function(req) {
     const action = String(body.action || '');
     const svc = base44.asServiceRole.entities;
 
-    // Register sign-on: what is still waiting for this operator. Titles and due dates only.
+    // Register sign-on: what is still waiting for the operator who just signed on.
     if (action === 'due') {
+      const check = await throttledPinCheck(base44, user.id, {
+        operator_id: body.operator_id, pin: body.pin, require_active: true,
+      });
+      if (!check.ok) { await slow(); return refused(check.error || 'Invalid Operator ID or PIN', { courses: [] }); }
+      return Response.json({ ok: true, courses: await waitingFor(svc, check.operator) });
+    }
+
+    // A supervisor decides whether an associate with overdue training may open the register.
+    if (action === 'decide') {
+      const decision = String(body.decision || '');
+      if (decision !== 'allowed' && decision !== 'required') return bad('decision must be allowed or required');
       const op = await activeOperator(svc, body.operator_id);
-      if (!op) return Response.json({ courses: [] });
-      const waiting = (await trainingFor(svc, op)).filter((c) => !c.completed_at);
-      return Response.json({ courses: waiting.map((c) => ({ id: c.id, title: c.title, due_date: c.due_date })) });
+      if (!op) return bad('Operator not recognized', 404);
+      const sup = await throttledPinCheck(base44, user.id, {
+        operator_id: body.supervisor_id, pin: body.supervisor_pin, roles: SUPERVISOR_ROLES, require_active: true,
+      });
+      if (!sup.ok) { await slow(); return refused(sup.error || 'Invalid credentials - CSM / Manager required'); }
+      const supervisor = sup.operator;
+      const registerId = String(body.register_id || '').trim();
+      const reg = registerId ? (await svc.Register.filter({ register_id: registerId }))[0] || null : null;
+      const logBase = {
+        event_type: 'override', operator_id: op.operator_id, operator_name: op.full_name, operator_role: op.role,
+        register_id: registerId || 'UNKNOWN', register_name: reg?.name || '',
+      };
+      // Two-person rule: nobody decides their own overdue training.
+      if (supervisor.operator_id === op.operator_id) {
+        await svc.RegisterLog.create({
+          ...logBase, override_action: 'Overdue Training Decision', self_approval_blocked: true,
+          detail: `Self-approval blocked: ${op.full_name} keyed their own credentials for the overdue training decision at sign-on.`,
+        });
+        return refused('You cannot decide your own training. A different CSM or Manager must decide.');
+      }
+      const courses = await waitingFor(svc, op);
+      if (!courses.length) return refused('This associate has no training waiting.');
+      const names = courses.map((c) => `${c.title} (due ${c.due_date || 'no date'})`).join('; ');
+      await svc.TrainingDecision.create({
+        operator_id: op.operator_id, operator_name: op.full_name, decision,
+        supervisor_operator_id: supervisor.operator_id, supervisor_name: supervisor.full_name,
+        register_id: registerId, store_id: reg?.store_id || op.store_id || '',
+        courses: courses.map((c) => ({ course_id: c.id, title: c.title, due_date: c.due_date })),
+        decided_at: new Date().toISOString(),
+      });
+      await svc.RegisterLog.create({
+        ...logBase,
+        override_operator_id: supervisor.operator_id, override_operator_name: supervisor.full_name,
+        override_action: decision === 'allowed' ? 'Overdue Training: Allowed to Continue' : 'Overdue Training: Completion Required',
+        maker_checker: true,
+        detail: decision === 'allowed'
+          ? `Overdue training: ${supervisor.full_name} allowed ${op.full_name} to open the register with training still waiting. ${names}`
+          : `Overdue training: ${supervisor.full_name} required ${op.full_name} to complete training before opening the register. ${names}`,
+      });
+      return Response.json({ ok: true, decision, supervisor: publicOperator(supervisor) });
     }
 
     if (action === 'sign_in') {
-      // Same check and the same lockout as the register sign-on.
+      // Same check and the same lockout as the register sign-on. POS access is not
+      // required: an associate who never runs a register still has training.
       const result = await throttledPinCheck(base44, user.id, {
         operator_id: body.operator_id, pin: body.pin, require_active: true,
-      });
-      if (!result.ok) {
-        await new Promise((r) => setTimeout(r, 400)); // slows guessing
-        return Response.json({ ok: false, error: result.error || 'Invalid Operator ID or PIN' });
-      }
+      }, { ignorePosAccess: true });
+      if (!result.ok) { await slow(); return refused(result.error || 'Invalid Operator ID or PIN'); }
       const op = result.operator;
       const now = Date.now();
       // One session per associate, and expired ones are cleared as people sign in.

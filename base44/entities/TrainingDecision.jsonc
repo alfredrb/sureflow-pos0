@@ -1,0 +1,90 @@
+{
+  "name": "TrainingDecision",
+  "type": "object",
+  "properties": {
+    "operator_id": {
+      "type": "string",
+      "description": "Associate who signed on at a register with overdue training."
+    },
+    "operator_name": {
+      "type": "string"
+    },
+    "decision": {
+      "type": "string",
+      "enum": [
+        "allowed",
+        "required"
+      ],
+      "enumColors": [
+        "yellow",
+        "blue"
+      ],
+      "description": "What the supervisor decided. allowed = the associate may open the register with training still overdue. required = the training must be completed first, and the associate was sent to the training area."
+    },
+    "supervisor_operator_id": {
+      "type": "string",
+      "description": "CSM or Manager who made the decision. Their Operator ID and PIN were verified on the server, and they are never the associate themselves."
+    },
+    "supervisor_name": {
+      "type": "string"
+    },
+    "register_id": {
+      "type": "string",
+      "description": "Register the associate was signing on to."
+    },
+    "store_id": {
+      "type": "string",
+      "description": "Store the decision was made at: the register's store, or the associate's when the register has none."
+    },
+    "courses": {
+      "type": "array",
+      "description": "The courses that were still waiting when the decision was made.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "course_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "due_date": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "decided_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "operator_id",
+    "decision",
+    "supervisor_operator_id",
+    "decided_at"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

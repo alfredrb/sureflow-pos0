@@ -12,7 +12,10 @@ export function stripPin(op) {
   return rest;
 }
 
-export async function checkOperatorPin(base44, { operator_id, pin, roles, require_active }) {
+// `options` is set by server code only, never read from a request, so a lane cannot
+// ask for the POS-access rule to be skipped. The training sign-in passes it because
+// training is not the register: an associate with no POS access still has courses.
+export async function checkOperatorPin(base44, { operator_id, pin, roles, require_active }, { ignorePosAccess = false } = {}) {
   const id = String(operator_id || "").trim();
   const p = String(pin || "").trim();
   const roleList = Array.isArray(roles) && roles.length ? roles : null;
@@ -27,7 +30,7 @@ export async function checkOperatorPin(base44, { operator_id, pin, roles, requir
   if (!op) return { ok: false, error: denied };
   if (require_active && op.status !== "active") return { ok: false, error: "This operator is not active" };
   if (roleList && !roleList.includes(op.role)) return { ok: false, error: denied };
-  if (op.pos_access === false) return { ok: false, error: "This operator's POS access is disabled" };
+  if (!ignorePosAccess && op.pos_access === false) return { ok: false, error: "This operator's POS access is disabled" };
   return { ok: true, operator: stripPin(op) };
 }
 
@@ -42,10 +45,10 @@ const LIMITS = {
   pinonly: { max: 10, lockMinutes: 10 },
 };
 
-export async function throttledPinCheck(base44, userId, args) {
+export async function throttledPinCheck(base44, userId, args, options = {}) {
   const input = args || {};
   const id = String(input.operator_id || "").trim();
-  if (!String(input.pin || "").trim()) return checkOperatorPin(base44, input);
+  if (!String(input.pin || "").trim()) return checkOperatorPin(base44, input, options);
 
   const db = base44.asServiceRole.entities.PinAttempt;
   const buckets = [
@@ -61,7 +64,7 @@ export async function throttledPinCheck(base44, userId, args) {
     }
   }
 
-  const result = await checkOperatorPin(base44, input);
+  const result = await checkOperatorPin(base44, input, options);
   await Promise.all(buckets.map(async ([key, limit], i) => {
     const row = rows[i];
     if (result.ok) {
