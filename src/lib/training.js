@@ -53,6 +53,10 @@ export async function decideOverdueTraining({ operatorId, supervisorId, supervis
 // Overdue starts the day after the due date, on the store's own calendar.
 export const isOverdue = (dueDate, today = storeToday()) => !!dueDate && dueDate < today;
 export const formatDue = (date) => (date ? moment(date).format("MMM D, YYYY") : "No due date");
+export const formatWhen = (iso) => (iso ? moment(iso).format("MMM D, YYYY h:mm A") : "Not yet");
+// Finished, but after the due date.
+export const isLate = (row) =>
+  !!row.completedAt && !!row.course.due_date && moment(row.completedAt).format("YYYY-MM-DD") > row.course.due_date;
 
 // Where one of the associate's own courses stands.
 export const courseStatus = (course) =>

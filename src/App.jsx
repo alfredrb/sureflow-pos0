@@ -78,6 +78,8 @@ import AdminPCICompliance from '@/pages/AdminPCICompliance';
 import AdminStores from '@/pages/AdminStores';
 import CustomerDisplay from '@/pages/CustomerDisplay';
 import SCOLane from '@/pages/SCOLane';
+import TrainingPortal from '@/pages/TrainingPortal';
+import AdminTraining from '@/pages/AdminTraining';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -118,6 +120,8 @@ const AuthenticatedApp = () => {
         <Route path="/sco" element={<SCOLane />} />
         <Route path="/vendor-dashboard" element={<VendorDashboard />} />
         <Route path="/training-center" element={<EmployeeTrainingCenter />} />
+        {/* Associate training area: its own Operator ID + PIN sign-in, separate from the register */}
+        <Route path="/training" element={<TrainingPortal />} />
         <Route path="/admin/login" element={<AdminLogin />} />
         <Route element={<AdminLayout />}>
           <Route path="/admin" element={<AdminDashboard />} />
@@ -141,6 +145,7 @@ const AuthenticatedApp = () => {
           <Route path="/admin/emergency-log" element={<AdminEmergencyLog />} />
           <Route path="/admin/shift-scheduling" element={<AdminShiftScheduling />} />
           <Route path="/admin/payroll" element={<AdminPayrollReport />} />
+          <Route path="/admin/training" element={<AdminTraining />} />
           <Route path="/admin/gift-cards" element={<AdminGiftCardManager />} />
           <Route path="/admin/tax-exempt" element={<AdminTaxExempt />} />
           <Route path="/admin/loyalty-members" element={<AdminLoyaltyMembers />} />

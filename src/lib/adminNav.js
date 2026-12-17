@@ -31,6 +31,7 @@ export const adminNavGroups = [
       { label: "Shift Scheduling", path: "/admin/shift-scheduling", icon: Clock },
       { label: "Staff Report", path: "/admin/staff-report", icon: BarChart3 },
       { label: "Payroll", path: "/admin/payroll", icon: DollarSign },
+      { label: "Training Courses", path: "/admin/training", icon: GraduationCap },
     ],
   },
   {

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Monitor, Settings, ShoppingCart, Users, Package, Receipt, Keyboard, Network, Percent, Calendar, Lock, Store, Loader2, Clock } from "lucide-react";
+import { Monitor, Settings, ShoppingCart, Users, Package, Receipt, Keyboard, Network, Percent, Calendar, Lock, Store, Loader2, Clock, GraduationCap } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { listAll } from "@/lib/listAll";
 import { verifyOperatorCredentials, verifyPinOnly, ALL_ROLES } from "@/lib/operatorAuth";
@@ -229,6 +229,14 @@ export default function Home() {
             <p className="text-teal-200 text-xs">Vendor company portal</p>
           </div>
         </button>
+        <Link to="/training"
+          className="flex items-center gap-4 bg-violet-600 hover:bg-violet-500 text-white p-5 rounded-2xl transition-all hover:-translate-y-0.5 shadow-lg shadow-violet-600/20">
+          <GraduationCap className="w-6 h-6" />
+          <div>
+            <p className="font-semibold">Training Center</p>
+            <p className="text-violet-200 text-xs">Complete your assigned courses</p>
+          </div>
+        </Link>
       </div>
 
       {/* Shift Lookup Modal */}

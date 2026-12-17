@@ -24,6 +24,7 @@ export default function POSTrainingDueDialog({ operator, courses, registerId, on
   const proceed = async () => { setLoading(true); await onContinue(); };
 
   const submit = async () => {
+    if (loading) return;
     setError(""); setLoading(true);
     try {
       const res = await decideOverdueTraining({

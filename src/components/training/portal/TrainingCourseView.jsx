@@ -11,13 +11,16 @@ export default function TrainingCourseView({ course, onBack, onComplete }) {
   const lessons = course.lessons || [];
   const [index, setIndex] = useState(0);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
   const lesson = lessons[index];
   const last = index >= lessons.length - 1;
   const link = safeLink(lesson?.link_url);
 
+  // On success the list takes over, so there is nothing left to update here.
   const complete = async () => {
-    setSaving(true);
-    try { await onComplete(course); } finally { setSaving(false); }
+    setSaving(true); setError("");
+    const message = await onComplete(course);
+    if (message) { setError(message); setSaving(false); }
   };
 
   return (
@@ -65,6 +68,7 @@ export default function TrainingCourseView({ course, onBack, onComplete }) {
           </Button>
         )}
       </div>
+      {error && <p className="text-right text-sm font-medium text-critical">{error}</p>}
     </div>
   );
 }

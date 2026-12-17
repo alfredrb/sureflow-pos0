@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import TrainingKeypad from "@/components/training/portal/TrainingKeypad";
 import { trainingSignIn } from "@/lib/training";
+import { getLaneRegisterId } from "@/lib/laneIdentity";
 
 // Sign-in for the training area: the associate's own Operator ID and PIN, checked on
 // the server with the same lockout as the register.
@@ -16,6 +17,8 @@ export default function TrainingSignIn({ onSignedIn }) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const setActive = field === "id" ? setOperatorId : setPin;
+  // On a register, the way back is the register's own sign-on.
+  const onRegister = !!getLaneRegisterId() || !!sessionStorage.getItem("pos_register_num");
 
   const submit = async (e) => {
     e?.preventDefault();
@@ -34,8 +37,8 @@ export default function TrainingSignIn({ onSignedIn }) {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-muted p-4 font-body text-foreground">
-      <Link to="/" className="absolute left-4 top-4 flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="h-3.5 w-3.5" /> Back to Home
+      <Link to={onRegister ? "/pos" : "/"} className="absolute left-4 top-4 flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground">
+        <ArrowLeft className="h-3.5 w-3.5" /> {onRegister ? "Back to register sign-on" : "Back to Home"}
       </Link>
       <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand text-brand-foreground">
         <GraduationCap className="h-6 w-6" />
