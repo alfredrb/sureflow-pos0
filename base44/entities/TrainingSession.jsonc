@@ -1,0 +1,46 @@
+{
+  "name": "TrainingSession",
+  "type": "object",
+  "properties": {
+    "token": {
+      "type": "string",
+      "description": "Random session code handed to the browser after an Operator ID and PIN are verified. It is the only thing that proves who is using the training area."
+    },
+    "operator_id": {
+      "type": "string",
+      "description": "Operator the session belongs to."
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "The session stops working after this time."
+    }
+  },
+  "required": [
+    "token",
+    "operator_id",
+    "expires_at"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

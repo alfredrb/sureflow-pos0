@@ -1,0 +1,113 @@
+{
+  "name": "TrainingCourse",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Course name shown to associates and on the register's Training Due notice."
+    },
+    "description": {
+      "type": "string",
+      "description": "Short summary of what the course covers."
+    },
+    "due_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date the course must be completed by (YYYY-MM-DD). The day after, anyone who has not finished it is overdue and needs a supervisor's approval to open a register."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "published",
+        "archived"
+      ],
+      "enumColors": [
+        "gray",
+        "green",
+        "yellow"
+      ],
+      "default": "draft",
+      "description": "Only a published course is assigned to anyone. draft = still being written. archived = withdrawn; completion history is kept."
+    },
+    "lessons": {
+      "type": "array",
+      "description": "The course content, read in order.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string",
+            "description": "Lesson text."
+          }
+        }
+      }
+    },
+    "assigned_roles": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "cashier",
+          "csm",
+          "manager",
+          "technician",
+          "loss_prevention",
+          "vendor"
+        ]
+      },
+      "default": [],
+      "description": "POS roles this course is assigned to. Every active operator holding one of these roles is assigned, within the course's store when store_id is set."
+    },
+    "assigned_operator_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "Operator IDs of individually assigned associates, in addition to any assigned roles."
+    },
+    "store_id": {
+      "type": "string",
+      "description": "Store number this course belongs to, stamped when it is created. Role assignment then reaches only that store's operators. Blank = a chain-wide course created from HQ's all-stores view."
+    },
+    "created_by_name": {
+      "type": "string",
+      "description": "Admin who created the course."
+    },
+    "updated_by_name": {
+      "type": "string",
+      "description": "Admin who last saved the course."
+    }
+  },
+  "required": [
+    "title",
+    "due_date",
+    "status"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

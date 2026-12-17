@@ -1,0 +1,61 @@
+{
+  "name": "TrainingCompletion",
+  "type": "object",
+  "properties": {
+    "course_id": {
+      "type": "string",
+      "description": "TrainingCourse this completion is for."
+    },
+    "course_title": {
+      "type": "string",
+      "description": "Course name at the time it was completed."
+    },
+    "operator_id": {
+      "type": "string",
+      "description": "Operator ID of the associate who completed the course. Written by the training server function for the signed-in associate, never by a browser."
+    },
+    "operator_name": {
+      "type": "string"
+    },
+    "store_id": {
+      "type": "string",
+      "description": "The associate's store when the course was completed."
+    },
+    "due_date": {
+      "type": "string",
+      "format": "date",
+      "description": "The course's due date when it was completed, so a late completion stays visible."
+    },
+    "completed_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "course_id",
+    "operator_id",
+    "completed_at"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
