@@ -4,7 +4,7 @@ import BetaDialog from "@/components/beta/dialogs/BetaDialog";
 import BetaDialogButton from "@/components/beta/dialogs/BetaDialogButton";
 import BetaKeypad from "@/components/beta/BetaKeypad";
 
-const field = "h-14 font-mono text-2xl tracking-widest md:text-2xl";
+const field = "h-14 font-mono text-2xl tracking-widest placeholder:font-body placeholder:text-base placeholder:tracking-normal md:text-2xl";
 
 // Supervisor ID and PIN in the beta style. The keypad types into whichever field is
 // in use, and a lane keyboard types straight into it. The check itself is the caller's.
@@ -25,7 +25,8 @@ export default function BetaCredentialPrompt({
   const submit = async () => {
     if (busy) return;
     setBusy(true);
-    try { await onSubmit(); } finally { setBusy(false); }
+    // After a refused check the typing position goes back to the PIN, not the button.
+    try { await onSubmit(); } finally { setBusy(false); pinRef.current?.focus(); }
   };
   // With no PIN yet the main button moves on to the PIN, so touch needs no extra tap.
   const next = () => (pin ? submit() : pinRef.current?.focus());

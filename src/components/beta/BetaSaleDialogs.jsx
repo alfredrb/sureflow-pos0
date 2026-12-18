@@ -1,12 +1,17 @@
 import React from "react";
 import POSPaymentDialog from "@/components/pos/POSPaymentDialog";
 import POSReceiptDialog from "@/components/pos/POSReceiptDialog";
-import POSQtyPriceDialogs from "@/components/pos/POSQtyPriceDialogs";
 import POSCustomerDialogs from "@/components/pos/POSCustomerDialogs";
 import POSActionCodeDialogs from "@/components/pos/POSActionCodeDialogs";
+import BetaQtyPricePrompts from "@/components/beta/dialogs/BetaQtyPricePrompts";
+import BetaActionCodePrompt from "@/components/beta/dialogs/BetaActionCodePrompt";
+import BetaPercentPrompt from "@/components/beta/dialogs/BetaPercentPrompt";
+import BetaReadingPrompt from "@/components/beta/dialogs/BetaReadingPrompt";
 import { OFFLINE_TENDERS } from "@/hooks/useBetaRegister";
 
-// The standard register's own tender, receipt and sale prompts, driven by the beta lane.
+// The sale's prompts. The keyed entries (quantity, price, action code, percent off,
+// register reading) have the beta look; tender, receipt and the customer and lookup
+// pop-ups are the standard register's own. All of them are driven by the beta lane.
 export default function BetaSaleDialogs({ lane }) {
   return (
     <>
@@ -50,20 +55,13 @@ export default function BetaSaleDialogs({ lane }) {
         onClose={() => { lane.setReceiptData(null); lane.setTaxExemptProfile(null); }}
         onDone={() => lane.setReceiptData(null)}
       />
-      <POSQtyPriceDialogs
-        qtyOpen={lane.qtyDialog}
-        setQtyOpen={lane.setQtyDialog}
-        qtyValue={lane.qtyValue}
-        setQtyValue={lane.setQtyValue}
-        onApplyQty={lane.applyQty}
-        priceOpen={lane.priceEditSku !== null}
-        onClosePrice={() => { lane.setPriceEditSku(null); lane.setPriceEditValue(""); }}
-        priceValue={lane.priceEditValue}
-        setPriceValue={lane.setPriceEditValue}
-        onApplyPrice={lane.applyPriceEdit}
-      />
+      <BetaQtyPricePrompts lane={lane} />
+      <BetaActionCodePrompt lane={lane} />
+      <BetaPercentPrompt lane={lane} />
+      <BetaReadingPrompt lane={lane} />
       <POSCustomerDialogs {...lane} />
-      <POSActionCodeDialogs {...lane} />
+      {/* The three prompts above replace the standard register's own copies, which stay shut. */}
+      <POSActionCodeDialogs {...lane} actionCodeOpen={false} percentOpen={false} readingOpen={false} />
     </>
   );
 }

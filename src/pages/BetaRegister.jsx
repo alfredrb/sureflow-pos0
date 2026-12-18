@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Search, Hash, Tag, Award, PauseCircle, PlayCircle, Star, Megaphone, Utensils, MessageSquare, Users } from "lucide-react";
 import useBetaRegister from "@/hooks/useBetaRegister";
-import POSPausedScreen from "@/components/pos/POSPausedScreen";
+import BetaPausedScreen from "@/components/beta/BetaPausedScreen";
 import POSSoftKeyboard from "@/components/pos/POSSoftKeyboard";
 import BetaTopBar from "@/components/beta/BetaTopBar";
 import BetaIconButton from "@/components/beta/BetaIconButton";
@@ -41,16 +41,7 @@ export default function BetaRegister() {
     </div>
   );
 
-  if (lane.registerPaused) return (
-    <POSPausedScreen
-      operatorId={lane.pauseUnlockId}
-      setOperatorId={lane.setPauseUnlockId}
-      pin={lane.pauseUnlockPin}
-      setPin={lane.setPauseUnlockPin}
-      error={lane.pauseUnlockError}
-      onUnlock={lane.handlePauseUnlock}
-    />
-  );
+  if (lane.registerPaused) return <BetaPausedScreen lane={lane} />;
 
   const view = !sale ? "mode" : lane.lookupOpen ? "lookup" : codesOpen ? "codes" : "checkout";
   const toCheckout = () => { lane.setLookupOpen(false); setCodesOpen(false); };
