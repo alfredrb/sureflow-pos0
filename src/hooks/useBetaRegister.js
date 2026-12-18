@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import JsBarcode from "jsbarcode";
 import { base44 } from "@/api/data";
 import { useToast } from "@/components/ui/use-toast";
 import useBetaLaneData from "@/hooks/useBetaLaneData";
@@ -145,15 +144,6 @@ export default function useBetaRegister() {
 
   const newsAnnouncements = usePosAnnouncements();
   const { todayShift, lunchState } = usePosLunchState(operator, currentTime);
-
-  // The receipt's barcode is drawn once the receipt dialog is on screen.
-  useEffect(() => {
-    if (!receiptData) return;
-    const id = `barcode-${receiptData.transactionId}`;
-    if (!document.getElementById(id)) return;
-    try { JsBarcode(`#${id}`, receiptData.transactionId, { format: "CODE128", width: 2, height: 50, displayValue: true }); }
-    catch (e) { console.error("Barcode generation error:", e); }
-  }, [receiptData]);
 
   const writeLog = (eventType, detail, extra = {}) => {
     const op = operator || JSON.parse(sessionStorage.getItem("pos_operator") || "{}");

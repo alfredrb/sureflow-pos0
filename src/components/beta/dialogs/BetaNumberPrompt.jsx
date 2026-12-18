@@ -3,6 +3,7 @@ import { Input } from "@/components/ui/input";
 import BetaDialog from "@/components/beta/dialogs/BetaDialog";
 import BetaDialogButton from "@/components/beta/dialogs/BetaDialogButton";
 import BetaKeypad from "@/components/beta/BetaKeypad";
+import { cleanAmount } from "@/lib/betaEntry";
 
 // One short entry keyed on the pad or the lane keyboard: a quantity, a price, a code.
 // A number already in the field is replaced by the first key. `anyText` keeps it and
@@ -16,7 +17,7 @@ export default function BetaNumberPrompt({
   useEffect(() => { if (open) setFresh(!anyText); }, [open]);
 
   const clean = (v) => {
-    const kept = anyText ? v : decimal ? v.replace(/[^0-9.]/g, "").replace(/(\..*)\./g, "$1") : v.replace(/\D/g, "");
+    const kept = anyText ? v : decimal ? cleanAmount(v) : v.replace(/\D/g, "");
     return kept.slice(0, maxLength);
   };
   const type = (v) => { setFresh(false); setValue(clean(v)); };

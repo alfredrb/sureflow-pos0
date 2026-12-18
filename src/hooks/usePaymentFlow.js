@@ -65,7 +65,8 @@ export default function usePaymentFlow({
   // already in the cashier's hand, so there is nothing left for the customer to confirm.
   const noApprovalNeeded = tenders.length > 0 && tenders.every(t => ["cash", "check", "store_credit"].includes(t.method));
   const submitWithPadApproval = async () => {
-    if (noApprovalNeeded || !hasCustomerSurface(pad)) { onSubmit(); return; }
+    // The sale's own promise is handed back, so a caller can wait for it to be saved.
+    if (noApprovalNeeded || !hasCustomerSurface(pad)) return onSubmit();
     setPadBusy("confirm"); setPadNote("");
     const { approved } = await confirmAmountOnPinpad(pad, amountDue);
     setPadBusy("");
@@ -74,7 +75,7 @@ export default function usePaymentFlow({
       setPadNote(`Customer declined the amount on the ${surface}.`);
       return;
     }
-    onSubmit();
+    return onSubmit();
   };
 
   const onCheckAccepted = (t) => {
