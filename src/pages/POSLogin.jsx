@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { base44 } from "@/api/data";
 import { listAll } from "@/lib/listAll";
-import { Monitor, Loader2, Wifi, WifiOff, Settings, AlertTriangle, Keyboard, Grid3x3 } from "lucide-react";
+import { Monitor, Loader2, Wifi, WifiOff, Settings, AlertTriangle, Keyboard, Grid3x3, FlaskConical } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { Input } from "@/components/ui/input";
 import SelfTimeClock from "@/components/SelfTimeClock";
@@ -585,6 +585,12 @@ export default function POSLogin() {
             className="text-blue-400/50 hover:text-blue-300 text-xs w-full flex items-center justify-center gap-1.5 transition-colors"
           >
             {loginMode === "pinpad" ? <><Keyboard className="w-3.5 h-3.5" /> Switch to keyboard login</> : <><Grid3x3 className="w-3.5 h-3.5" /> Switch to pinpad login</>}
+          </button>
+          <button
+            onClick={() => navigate("/beta")}
+            className="text-blue-400/50 hover:text-blue-300 text-xs w-full flex items-center justify-center gap-1.5 transition-colors"
+          >
+            <FlaskConical className="w-3.5 h-3.5" /> Try the beta register
           </button>
         </div>
 

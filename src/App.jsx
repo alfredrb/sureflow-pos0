@@ -79,6 +79,8 @@ import AdminStores from '@/pages/AdminStores';
 import CustomerDisplay from '@/pages/CustomerDisplay';
 import SCOLane from '@/pages/SCOLane';
 import TrainingPortal from '@/pages/TrainingPortal';
+import BetaLogin from '@/pages/BetaLogin';
+import BetaRegister from '@/pages/BetaRegister';
 import AdminTraining from '@/pages/AdminTraining';
 
 const AuthenticatedApp = () => {
@@ -113,6 +115,9 @@ const AuthenticatedApp = () => {
         <Route path="/pos" element={<POSLogin />} />
         <Route path="/pos/login" element={<POSLogin />} />
         <Route path="/pos/register" element={<POSRegister />} />
+        {/* Beta register: its own sign-in and a streamlined screen over the same lane rules */}
+        <Route path="/beta" element={<BetaLogin />} />
+        <Route path="/beta/register" element={<BetaRegister />} />
         {/* Customer-facing second monitor on a lane — opened by the kiosk launcher as its
             own fullscreen window. Read-only; it follows what the POS window publishes. */}
         <Route path="/customer-display" element={<CustomerDisplay />} />

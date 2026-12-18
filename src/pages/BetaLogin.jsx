@@ -69,16 +69,16 @@ export default function BetaLogin() {
     pinRef.current = pin;
     try {
       const res = await checkSignOn(operatorId, pin);
-      setLoading(false);
       if (res.status === "rejected") { setError(`${res.title}. ${res.message}`); return false; }
-      setSignInOpen(false);
       if (res.status === "ok") await finish(res.operator);
       else setGate(res);
+      setSignInOpen(false);
       return true;
     } catch {
-      setLoading(false);
       setError("Sign in failed. Try again.");
       return false;
+    } finally {
+      setLoading(false);
     }
   };
 
