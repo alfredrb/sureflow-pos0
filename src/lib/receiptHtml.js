@@ -35,7 +35,7 @@ export function buildReceiptHtml(payload) {
 <\/script>`
     : `<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"><\/script>
 <script>
-  try { JsBarcode("#barcode", "${esc(codeValue)}", { format: "CODE128", width: 2, height: 45, displayValue: true, fontSize: 12, margin: 0 }); } catch (e) {}
+  try { JsBarcode("#barcode", "${esc(codeValue)}", { format: "CODE128", width: 2, height: 45, displayValue: ${codeToken?.plain ? "false" : "true"}, fontSize: 12, margin: 0 }); } catch (e) {}
 <\/script>`;
 
   return `<!DOCTYPE html>

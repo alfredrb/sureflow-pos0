@@ -63,6 +63,21 @@ export function buildReceiptTokens(r) {
   const pushCode = (text) =>
     t.push({ type: "barcode", text, format: r.code_format === "qr" ? "qr" : "code128" });
 
+  // Operator barcode slip: the store header in plain type, the ST# / OP# / TE# / TR#
+  // line, the barcode with nothing printed under it, and the time it was printed.
+  if (r.doc_type === "notice" && r.notice?.layout === "operator_barcode") {
+    const n = r.notice;
+    push("center", (r.store_name || "Store").toUpperCase());
+    for (const l of n.address?.length ? n.address : [r.store_address]) if (l) push("center", l);
+    push("blank");
+    push("center", n.identity);
+    push("blank");
+    t.push({ type: "barcode", text: n.barcode, format: "code128", plain: true });
+    push("blank");
+    push("center", n.stamp);
+    return t;
+  }
+
   push("big", (r.store_name || "Store").toUpperCase());
   for (const l of [r.header_line_1, r.store_address, r.store_phone]) {
     if (l) push("center", l);

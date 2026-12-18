@@ -7,7 +7,7 @@ const net = require("net");
 
 // Bumped whenever this file changes. The test print shows it, so a technician can
 // confirm the relay is actually running the current printer.js and not a stale copy.
-const BUILD = "printer-build 10 (max print speed GS E on every job)";
+const BUILD = "printer-build 11 (operator barcode slip layout)";
 
 // Cheque tender reference for the receipt: cheque number + account last 4 only.
 // The full routing/account number is deliberately NOT printed — that stays on the
@@ -87,6 +87,21 @@ function center(text) { return ALIGN_C + text + "\\n" + ALIGN_L; }
 
 // Builds the ESC/POS byte string for a receipt payload sent by the POS.
 function buildReceipt(r) {
+  // Operator barcode slip: the store header in plain type, the ST# / OP# / TE# / TR#
+  // line, the barcode with nothing printed under it (GS H 0), and the print time.
+  if (r.doc_type === "notice" && r.notice && r.notice.layout === "operator_barcode") {
+    const n = r.notice;
+    const b = String(n.barcode || "");
+    const address = n.address && n.address.length ? n.address : [r.store_address];
+    let s = INIT + ALIGN_C + String(r.store_name || "Store").toUpperCase() + "\\n";
+    for (const l of address) if (l) s += l + "\\n";
+    s += "\\n" + n.identity + "\\n\\n";
+    s += GS + "h\\x50" + GS + "w\\x02" + GS + "H\\x00";
+    s += GS + "k\\x49" + String.fromCharCode(b.length + 2) + "{B" + b + "\\n\\n";
+    s += n.stamp + "\\n" + ALIGN_L + "\\n" + CUT;
+    return s;
+  }
+
   let o = INIT + ALIGN_C;
   o += BOLD_ON + BIG_ON + String(r.store_name || "Store").toUpperCase() + "\\n" + BIG_OFF + BOLD_OFF;
   for (const l of [r.header_line_1, r.store_address, r.store_phone]) {

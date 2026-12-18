@@ -4,13 +4,13 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/compone
 // The beta register's pop-up: a title, what it is asking, an optional keypad on the
 // right, and the buttons centred along the foot. `locked` is for a pop-up the operator
 // has to answer: it cannot be dismissed.
-export default function BetaDialog({ open, onClose, locked = false, mark, title, description, keypad, footer, children }) {
+export default function BetaDialog({ open, onClose, locked = false, wide = false, mark, title, description, keypad, footer, children }) {
   const centre = keypad ? "" : "text-center";
   return (
     <Dialog open={open} onOpenChange={v => !v && !locked && onClose?.()}>
       <DialogContent
         {...(description ? {} : { "aria-describedby": undefined })}
-        className={`max-h-[94vh] gap-0 overflow-y-auto p-0 font-body text-foreground sm:rounded-xl [&>button]:hidden ${keypad ? "max-w-2xl" : "max-w-md"}`}
+        className={`max-h-[94vh] gap-0 overflow-y-auto p-0 font-body text-foreground sm:rounded-xl [&>button]:hidden ${keypad ? (wide ? "max-w-3xl" : "max-w-2xl") : "max-w-md"}`}
       >
         <div className={keypad ? "grid grid-cols-1 gap-8 p-8 sm:grid-cols-2" : "p-8"}>
           <div className="min-w-0">

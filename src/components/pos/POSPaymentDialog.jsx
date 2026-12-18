@@ -5,9 +5,8 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import POSTenderList from "@/components/pos/POSTenderList";
 import POSCheckDialog from "@/components/pos/POSCheckDialog";
-import { TENDER_OPTIONS, balanceDue, changeFrom, isSettled, resolveTenderAmount } from "@/lib/tenderSplit";
-import { hasCustomerSurface, customerSurfaceLabel, enterNumberOnPinpad, confirmAmountOnPinpad, promptOnPinpad } from "@/lib/pinpadFlow";
-import { showTenderPromptOnPole } from "@/lib/poleStates";
+import { hasCustomerSurface } from "@/lib/pinpadFlow";
+import usePaymentFlow from "@/hooks/usePaymentFlow";
 
 // 4690 tender flow: key an amount (or leave it blank for the full balance), then
 // press a tender key to COMMIT that tender. Under-tendering leaves a balance and
@@ -22,78 +21,16 @@ export default function POSPaymentDialog({
   onOpenLoyaltySignup, onSubmit, onSubmitGiftCard, checkContext, pinpadContext, poleContext,
   tenderRequest, onTenderRequestHandled,
 }) {
-  const pad = pinpadContext || {};
-  // Which surface the customer is asked on — this lane's touch monitor, or a pinpad.
-  const surface = customerSurfaceLabel(pad);
-  // Customer-facing surface: keys the gift card number and confirms the amount due.
-  const [padBusy, setPadBusy] = React.useState("");   // "" | "giftcard" | "confirm"
-  const [padNote, setPadNote] = React.useState("");
-  // Check tender routes through the cheque station first (MICR read + franking)
-  // and only becomes a committed tender once the cheque is accepted.
-  const [checkOpen, setCheckOpen] = React.useState(false);
-  const [checkAmount, setCheckAmount] = React.useState(0);
-  const options = allowedTenders ? TENDER_OPTIONS.filter(t => allowedTenders.includes(t.m)) : TENDER_OPTIONS;
-  const balance = balanceDue(amountDue, tenders);
-  const change = changeFrom(amountDue, tenders);
-  const settled = isSettled(amountDue, tenders);
-  const giftCardAllowed = !allowedTenders || allowedTenders.includes("giftcard");
-
-  const commit = (method) => {
-    const amt = resolveTenderAmount(method, amountTendered, amountDue, tenders);
-    if (amt <= 0) return;
-    // Card / check tenders tell the customer what to do on the pole, alongside
-    // whatever the pinpad shows.
-    showTenderPromptOnPole(poleContext || {}, method);
-    if (method === "check") {
-      setCheckAmount(amt);
-      setCheckOpen(true);
-      return;
-    }
-    onAddTender({ method, amount: amt });
-    setAmountTendered("");
-  };
-
-  // A physical tender key (CASH / CHECK / CREDIT…) commits through the same path
-  // as its on-screen twin, using whatever amount the operator keyed.
-  React.useEffect(() => {
-    if (!tenderRequest) return;
-    if (tenderRequest.method === "giftcard") setGiftCardMode(true);
-    else commit(tenderRequest.method);
-    onTenderRequestHandled?.();
-  }, [tenderRequest?.seq]);
-
-  // Gift card number keyed by the customer on the pad instead of read aloud.
-  const readGiftCardFromPad = async () => {
-    setPadBusy("giftcard"); setPadNote("");
-    const value = await enterNumberOnPinpad(pad, { title: "ENTER GIFT CARD NUMBER", maxLength: 24 });
-    setPadBusy("");
-    if (value) setGiftCardNumber(value);
-    else setPadNote(`The ${surface} did not return a number — key it here instead.`);
-  };
-
-  // The customer approves the amount on the pad before the sale commits. An
-  // unreachable pad reads as approved so the lane is never stuck.
-  // A sale paid only in cash, check and/or store credit skips the approval: the tender is
-  // already in the cashier's hand, so there is nothing left for the customer to confirm.
-  const noApprovalNeeded = tenders.length > 0 && tenders.every(t => ["cash", "check", "store_credit"].includes(t.method));
-  const submitWithPadApproval = async () => {
-    if (noApprovalNeeded || !hasCustomerSurface(pad)) { onSubmit(); return; }
-    setPadBusy("confirm"); setPadNote("");
-    const { approved } = await confirmAmountOnPinpad(pad, amountDue);
-    setPadBusy("");
-    if (!approved) {
-      promptOnPinpad(pad, "CANCELLED", ["Please see the cashier."]);
-      setPadNote(`Customer declined the amount on the ${surface}.`);
-      return;
-    }
-    onSubmit();
-  };
-
-  const onCheckAccepted = (t) => {
-    setCheckOpen(false);
-    setAmountTendered("");
-    onAddTender({ method: "check", amount: t.amount, reference: t.reference, account_last4: t.account_last4 });
-  };
+  // The tender rules live in usePaymentFlow, shared with the beta register.
+  const {
+    pad, surface, padBusy, padNote, checkOpen, setCheckOpen, checkAmount,
+    options, balance, change, settled, giftCardAllowed,
+    commit, readGiftCardFromPad, submitWithPadApproval, onCheckAccepted,
+  } = usePaymentFlow({
+    amountDue, allowedTenders, tenders, onAddTender, amountTendered, setAmountTendered,
+    setGiftCardMode, setGiftCardNumber, onSubmit, pinpadContext, poleContext,
+    tenderRequest, onTenderRequestHandled,
+  });
 
   return (
     <>
