@@ -116,13 +116,14 @@ export default function BetaRegister() {
       )}
       {view === "mode" && <BetaModeView lane={lane} />}
 
-      {sale && (
+      {/* Lane messages show on this line in every mode but diagnostics, which shows them as pop-up notices. */}
+      {lane.posMode !== "diagnostics" && (
         <BetaStatusLine
           drawerOpen={lane.drawerOpen}
           remotePending={lane.remoteRequestSent}
           onCancelRemotePending={lane.cancelRemoteOverride}
           buffer={lane.actionCodeBuffer}
-          entryHint="Enter rings up the item. The Action Code key runs it as a code."
+          entryHint={sale ? "Enter rings up the item. The Action Code key runs it as a code." : "Enter looks up the transaction. The Action Code key runs it as a code."}
           message={lane.latestMessage}
           printerAlert={lane.printerAlert}
         />

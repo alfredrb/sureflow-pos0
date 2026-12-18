@@ -11,7 +11,10 @@ export default function BetaSaleLine({ name, each, note, noteTone = "text-muted-
     : checked ? "border-brand bg-brand text-brand-foreground"
     : "border-input";
   return (
+    // Focusable by tap only, so tapping a line puts the on-screen keyboard away. Not in
+    // the tab order and no key handling: a scanned receipt ends in Enter.
     <div
+      tabIndex={-1}
       onClick={() => !blocked && onToggle()}
       className={`flex items-center gap-4 border-b border-border py-3 ${blocked ? "cursor-not-allowed opacity-50" : "cursor-pointer"}`}
     >
