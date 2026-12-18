@@ -3,7 +3,7 @@
 // in front of customers. The slip is laid out like a 4690 operator barcode: the store
 // header, the ST# / OP# / TE# / TR# line, the barcode, and the time it was printed.
 import { format } from "date-fns";
-import { base44 } from "@/api/base44Client";
+import { base44 } from "@/api/data";
 import { printNoticeSlip, wrapNotice } from "@/lib/noticeSlip";
 import { laneNumber } from "@/lib/registerLabel";
 

@@ -62,6 +62,7 @@ export default function BetaPaymentPrompt({ lane }) {
       <BetaDialog
         open={lane.paymentOpen && !pay.checkOpen}
         onClose={() => lane.setPaymentOpen(false)}
+        locked={saving}
         wide
         title={pay.settled ? "Paid in full" : `Balance due ${money(pay.balance)}`}
         description={gift ? "Scan or key in the gift card, then the amount to charge." : `Sale total ${money(lane.amountDue)}${rewards}.`}
