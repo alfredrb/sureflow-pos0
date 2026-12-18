@@ -29,7 +29,7 @@ export default function BetaSignInDialog({ open, onClose, onSubmit, loading, err
   usePinpadKeys({ active: open && !loading, value, setValue, onEnter: next });
 
   return (
-    <Dialog open={open} onOpenChange={v => !v && onClose()}>
+    <Dialog open={open} onOpenChange={v => !v && !loading && onClose()}>
       <DialogContent className="max-w-2xl gap-0 p-0">
         <div className="grid grid-cols-1 gap-8 p-8 sm:grid-cols-2">
           <div>
@@ -56,6 +56,7 @@ export default function BetaSignInDialog({ open, onClose, onSubmit, loading, err
           <Button
             variant="outline"
             className="h-12 rounded-full px-8 text-base"
+            disabled={loading}
             onClick={isId ? onClose : () => { setStep("id"); setPin(""); }}
           >
             {isId ? "Cancel" : "Back"}
