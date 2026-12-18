@@ -368,7 +368,9 @@ export default function useBetaRegister() {
     const names = action === "void_transaction" ? ["void_transaction", "abort_transaction"] : [action];
     const key = functionKeys.find(k => names.includes(k.action));
     if (key) return key.requires_role || (key.requires_supervisor ? "csm" : "none");
-    const code = actionCodes.find(c => c.status === "active" && c.action === action && (c.action_param || "") === param);
+    // A store's own mapping wins over the chain default, as it does when the code is keyed.
+    const matches = actionCodes.filter(c => c.status === "active" && c.action === action && (c.action_param || "") === param);
+    const code = matches.find(c => c.store_id && c.store_id === storeId) || matches.find(c => !c.store_id) || matches[0];
     return code?.requires_role || "none";
   };
   const runAction = (action, label, param = "") =>

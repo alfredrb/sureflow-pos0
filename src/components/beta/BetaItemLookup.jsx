@@ -67,7 +67,7 @@ export default function BetaItemLookup({ products, categoryLabels, cart, amountD
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-            {shown.map(p => <BetaItemTile key={p.id} product={p} inCart={inCart(p.sku)} onAdd={onAdd} />)}
+            {shown.map(p => <BetaItemTile key={p.id || p.sku} product={p} inCart={inCart(p.sku)} onAdd={onAdd} />)}
           </div>
         )}
       </div>

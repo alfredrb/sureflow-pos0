@@ -38,7 +38,7 @@ export default function BetaMoreOptions({ open, onClose, lane }) {
           {modes.map(m => <Option key={m.id} label={m.label} tag={m.tag} onClick={run(() => lane.selectMode(m.id))} />)}
           {moreOptionKeys(lane.functionKeys).map(fk => (
             <Option
-              key={fk.id}
+              key={fk.id || fk.key_number}
               label={keyLabel(fk)}
               tag={ROLE[keyRole(fk)]}
               disabled={keyDisabled(fk, state)}
