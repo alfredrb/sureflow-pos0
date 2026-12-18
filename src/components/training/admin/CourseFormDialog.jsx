@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import LessonEditor from "@/components/training/admin/LessonEditor";
 import AssigneePicker from "@/components/training/admin/AssigneePicker";
+import CourseAISuggestions from "@/components/training/admin/CourseAISuggestions";
 import { POS_ROLES, safeLink } from "@/lib/training";
 
 const blank = () => ({
@@ -28,6 +29,11 @@ export default function CourseFormDialog({ course, operators, onSave, onClose })
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const set = (key, value) => setForm((f) => ({ ...f, [key]: value }));
+  // An AI draft fills the content only: the due date, status and assignments stay as set.
+  const applyDraft = (d) => setForm((f) => ({
+    ...f, title: d.title, description: d.description,
+    lessons: d.lessons.map((l) => ({ title: l.title, body: l.body, link_url: "" })),
+  }));
 
   useEffect(() => {
     if (!course) return;
@@ -68,6 +74,7 @@ export default function CourseFormDialog({ course, operators, onSave, onClose })
           <DialogDescription>Only a published course is assigned. Associates see it in the Training Center and at register sign-on.</DialogDescription>
         </DialogHeader>
         <div className="space-y-5">
+          <CourseAISuggestions courseName={form.title} roles={form.assigned_roles} onUse={applyDraft} />
           <div className="space-y-3">
             <div><Label>Course name</Label><Input value={form.title} onChange={(e) => set("title", e.target.value)} placeholder="e.g. Anti-Fraud Compliance Training" /></div>
             <div><Label>Summary</Label><Textarea value={form.description} onChange={(e) => set("description", e.target.value)} rows={2} placeholder="What the course covers" /></div>
