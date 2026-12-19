@@ -44,6 +44,7 @@ export default function BetaLogin() {
       if (!reg) return;
       if (reg.feature_self_checkout) { navigate("/sco"); return; }
       // The beta is switched off for this lane in Admin > Registers.
+      sessionStorage.setItem("pos_beta_mode", betaModeOf(reg));
       if (betaModeOf(reg) === "off") { navigate("/pos", { replace: true }); return; }
       sessionStorage.setItem("pos_register_num", reg.register_id);
       if (reg.store_id) sessionStorage.setItem("pos_store_id", reg.store_id);

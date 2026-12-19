@@ -10,4 +10,6 @@ export const betaModeOf = (reg) => reg?.beta_mode || "optional";
 export const betaModeLabel = (reg) => BETA_MODES.find((m) => m.value === betaModeOf(reg))?.label || "Optional";
 
 // Added to every sale, return and exchange record written from the beta's screens.
+// The beta is every screen under /beta (see App.jsx); a beta screen moved elsewhere
+// would stop being marked.
 export const betaStamp = () => (window.location.pathname.startsWith("/beta") ? { beta_register: true } : {});

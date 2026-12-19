@@ -161,6 +161,8 @@ export default function useBetaRegister() {
   useEffect(() => {
     const raw = sessionStorage.getItem("pos_operator");
     if (!raw) { navigate("/beta"); return; }
+    // The beta is switched off for this lane in Admin > Registers.
+    if (sessionStorage.getItem("pos_beta_mode") === "off") { navigate("/pos/register", { replace: true }); return; }
     const op = JSON.parse(raw);
     setOperator(op);
     if (!sessionStorage.getItem("pos_shift_start")) sessionStorage.setItem("pos_shift_start", new Date().toISOString());
