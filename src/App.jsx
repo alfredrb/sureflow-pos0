@@ -82,6 +82,7 @@ import TrainingPortal from '@/pages/TrainingPortal';
 import BetaLogin from '@/pages/BetaLogin';
 import BetaRegister from '@/pages/BetaRegister';
 import AdminTraining from '@/pages/AdminTraining';
+import AdminBetaReport from '@/pages/AdminBetaReport';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -135,6 +136,7 @@ const AuthenticatedApp = () => {
           <Route path="/admin/employee-manager" element={<AdminEmployeeManager />} />
           <Route path="/admin/inventory" element={<AdminInventory />} />
           <Route path="/admin/transactions" element={<AdminTransactions />} />
+          <Route path="/admin/beta-report" element={<AdminBetaReport />} />
           <Route path="/admin/function-keys" element={<AdminFunctionKeys />} />
           <Route path="/admin/action-codes" element={<AdminActionCodes />} />
           <Route path="/admin/receipt" element={<AdminReceipt />} />

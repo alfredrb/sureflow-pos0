@@ -1,4 +1,4 @@
-import { Users, Receipt, Keyboard, BarChart3, Package, Monitor, Network, Settings, ClipboardList, MonitorSpeaker, Percent, Calendar, DollarSign, AlertTriangle, Clock, CreditCard, ShieldCheck, GraduationCap, Siren, Wrench, Settings as SettingsIcon, ShieldAlert, HardDrive, ShoppingCart, Lock, FileJson, Activity, Award, Store, Building2, UserPlus, UserCog, ScrollText, Megaphone, ClipboardCheck, PackageX, TrendingDown, Scale, MessageSquare, Hash, BookOpen, Banknote, Headphones, GitBranch, MonitorPlay } from "lucide-react";
+import { Users, Receipt, Keyboard, BarChart3, Package, Monitor, Network, Settings, ClipboardList, MonitorSpeaker, Percent, Calendar, DollarSign, AlertTriangle, Clock, CreditCard, ShieldCheck, GraduationCap, Siren, Wrench, Settings as SettingsIcon, ShieldAlert, HardDrive, ShoppingCart, Lock, FileJson, Activity, Award, Store, Building2, UserPlus, UserCog, ScrollText, Megaphone, ClipboardCheck, PackageX, TrendingDown, Scale, MessageSquare, Hash, BookOpen, Banknote, Headphones, GitBranch, MonitorPlay, FlaskConical } from "lucide-react";
 
 export const adminNavGroups = [
   {
@@ -40,6 +40,7 @@ export const adminNavGroups = [
       { label: "Vendor Insights", path: "/admin/vendor-insights", icon: Store },
       { label: "Vendor Companies", path: "/admin/vendor-companies", icon: Building2 },
       { label: "Transactions", path: "/admin/transactions", icon: Receipt },
+      { label: "Beta Register Report", path: "/admin/beta-report", icon: FlaskConical },
       { label: "Discounts", path: "/admin/discounts", icon: Percent },
       { label: "Tax Exempt", path: "/admin/tax-exempt", icon: ShieldCheck },
       { label: "Loyalty Members", path: "/admin/loyalty-members", icon: Award },
