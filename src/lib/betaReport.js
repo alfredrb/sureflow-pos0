@@ -21,6 +21,8 @@ export const daysBack = (days) => {
 export const money = (v) => (Number(v) || 0).toLocaleString("en-US", { style: "currency", currency: "USD" });
 export const whole = (v) => (Number(v) || 0).toLocaleString("en-US");
 export const share = (part, of) => (of > 0 ? `${((part / of) * 100).toFixed(1)}%` : "—");
+// Everything one screen did in the dates: nothing here means it was not used.
+export const activity = (s) => s.sales + s.voided + s.returns + s.exchanges;
 
 // Turns the server's per-lane totals into the two sides of the report.
 export function shapeBetaReport({ statusRows, returnRows, paymentRows, registers, access }) {

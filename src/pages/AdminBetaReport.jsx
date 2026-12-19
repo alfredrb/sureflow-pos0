@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { AlertTriangle } from "lucide-react";
 import { useStoreScope } from "@/components/admin/StoreScopeProvider";
 import { storeToday } from "@/lib/storeDate";
-import { daysBack, loadBetaReport } from "@/lib/betaReport";
+import { activity, daysBack, loadBetaReport } from "@/lib/betaReport";
 import BetaReportRangeBar from "@/components/betareport/BetaReportRangeBar";
 import BetaComparisonCard from "@/components/betareport/BetaComparisonCard";
 import BetaPaymentMix from "@/components/betareport/BetaPaymentMix";
@@ -47,8 +47,8 @@ export default function AdminBetaReport() {
         <div className="flex justify-center py-16">
           <div className="h-8 w-8 animate-spin rounded-full border-4 border-brand/20 border-t-brand" />
         </div>
-      ) : report.lanes.length === 0 ? (
-        <div className={NOTE}>No sales were recorded in these dates.</div>
+      ) : activity(report.totals.standard) + activity(report.totals.beta) === 0 ? (
+        <div className={NOTE}>Nothing was rung in these dates.</div>
       ) : (
         <div className={`space-y-6 transition-opacity ${loading ? "opacity-60" : ""}`}>
           {report.truncated && (
@@ -59,9 +59,9 @@ export default function AdminBetaReport() {
           )}
           <BetaComparisonCard standard={report.totals.standard} beta={report.totals.beta} />
           <BetaPaymentMix payments={report.payments} standardSales={report.totals.standard.sales} betaSales={report.totals.beta.sales} />
-          <BetaLaneTable lanes={report.lanes} showStore={isChainWide} storeNames={storeNames} />
+          {report.lanes.length > 0 && <BetaLaneTable lanes={report.lanes} showStore={isChainWide} storeNames={storeNames} />}
           <p className="text-xs text-muted-foreground">
-            Sales and revenue count completed sales, as on Transactions, by the day each was recorded. Self-checkout and training sales are left out. Sales rung before the beta mark was added count as standard.
+            Sales and revenue count completed sales, as on Transactions, by the day each was recorded. An exchange also counts as a sale, for the difference paid or given back. Self-checkout and training sales are left out. Sales rung before the beta mark was added count as standard.
           </p>
         </div>
       )}

@@ -1,5 +1,5 @@
 import React from "react";
-import { money, share, whole } from "@/lib/betaReport";
+import { activity, money, share, whole } from "@/lib/betaReport";
 import BetaShareBar from "@/components/betareport/BetaShareBar";
 
 const ROWS = [
@@ -24,7 +24,7 @@ function Cell({ row, side, allSales, edge }) {
 // Standard register and beta register side by side for the chosen dates.
 export default function BetaComparisonCard({ standard, beta }) {
   const allSales = standard.sales + beta.sales;
-  const betaIdle = beta.sales + beta.voided + beta.returns + beta.exchanges === 0;
+  const betaIdle = activity(beta) === 0;
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
       <div className="border-b border-border px-5 py-4">
