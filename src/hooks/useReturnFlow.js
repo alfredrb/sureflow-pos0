@@ -5,6 +5,7 @@ import { printReceipt } from "@/lib/printReceipt";
 import { buildPanelReceiptProps } from "@/lib/posReceiptContext";
 import { normalizeTxId } from "@/lib/txLookupId";
 import { markSerialReturned, itemHasSerials, isSerialSoldForSku } from "@/lib/serialUtils";
+import { betaStamp } from "@/lib/betaLane";
 
 // The receipt return flow: look up the sale, pick the lines coming back, enforce the
 // return period, restock or send to Claims, write the refund and print the slip.
@@ -239,6 +240,7 @@ export default function useReturnFlow({ operator, products, loadData, toast, onP
       refund_type: isPartial ? "partial" : "total",
       amount_tendered: returnTotal,
       change_due: 0,
+      ...betaStamp(),
       ...(overrideOperator ? { override_operator_id: overrideOperator.operator_id, override_operator_name: overrideOperator.full_name } : {})
     });
 

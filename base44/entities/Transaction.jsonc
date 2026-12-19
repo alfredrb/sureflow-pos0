@@ -155,6 +155,11 @@
       "type": "string",
       "description": "The self-checkout lane that took the sale. Matches register_id; kept as an explicit flag + id pair so SCO reports filter on one field."
     },
+    "beta_register": {
+      "type": "boolean",
+      "default": false,
+      "description": "True when this sale, return or exchange was rung on the beta register screen rather than the standard register. Set by the lane when the record is written. Lets the two screens be compared on the same lanes and shows which screen a problem sale came from. Records written before this field existed are blank and read as the standard register."
+    },
     "tax_exempt_id": {
       "type": "string",
       "description": "Tax Exempt ID verified at the POS that removed tax from this sale"

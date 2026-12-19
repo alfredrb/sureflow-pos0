@@ -1,6 +1,7 @@
 import { base44 } from "@/api/data";
 import { recordSerializedSales } from "@/lib/serialUtils";
 import { toSaleLine } from "@/lib/saleLines";
+import { betaStamp } from "@/lib/betaLane";
 
 // Shared shape of every receipt the POS shows/prints after a sale.
 export function buildReceipt({
@@ -96,6 +97,8 @@ export async function commitSaleTransaction({
     // Customer-operated sale at a self-checkout lane — lets reports and LP split
     // SCO volume from cashiered volume on one field.
     ...(selfCheckout ? { self_checkout: true, self_checkout_register_id: registerId } : {}),
+    // Rung on the beta register screen.
+    ...betaStamp(),
   });
   await decrementStock(cart, products, txId);
   try { await recordSerializedSales({ items: cart, transactionId: txId, operator, storeId }); } catch {}

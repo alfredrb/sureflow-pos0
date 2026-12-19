@@ -92,6 +92,8 @@ export default async function(req) {
         tenders: [{ method: 'cash', amount: amt, reference: card.card_number }],
         amount_tendered: amt, change_due: 0, status: 'completed', giftcard_number: card.card_number,
         override_operator_id: mgr.operator_id, override_operator_name: mgr.full_name, store_id: storeId,
+        // The reload was taken at the beta register's service desk.
+        ...(body.beta_register === true ? { beta_register: true } : {}),
       });
       const nb = +(bal + amt).toFixed(2);
       const e = entry('reload', amt, nb, ctx, `Paid in cash — approved by ${mgr.full_name}`, payId);

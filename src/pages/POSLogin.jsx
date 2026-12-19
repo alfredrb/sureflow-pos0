@@ -14,6 +14,7 @@ import POSCredentialPinpad from "@/components/pos/POSCredentialPinpad";
 import ShiftLookupDialog from "@/components/pos/ShiftLookupDialog";
 import { verifyOperatorCredentials, SUPERVISOR_ROLES, CONFIG_ROLES } from "@/lib/operatorAuth";
 import { getLaneRegisterId, clearLaneRegisterId } from "@/lib/laneIdentity";
+import { betaModeOf } from "@/lib/betaLane";
 import { useNetworkStatus } from "@/hooks/useNetworkStatus";
 import LaneRelayDiagnostic from "@/components/pos/LaneRelayDiagnostic";
 import { resolveRelayFromStore } from "@/lib/laneRelayResolve";
@@ -66,6 +67,16 @@ export default function POSLogin() {
   const navigate = useNavigate();
   const { toast } = useToast();
 
+  // The lane's beta setting from Admin > Registers. "default" opens the beta sign-on,
+  // unless the associate came here from its Standard register link. "off" hides the link.
+  const [betaMode, setBetaMode] = useState(() => sessionStorage.getItem("pos_beta_mode") || "optional");
+  const applyBetaMode = (reg) => {
+    const mode = betaModeOf(reg);
+    setBetaMode(mode);
+    sessionStorage.setItem("pos_beta_mode", mode);
+    if (mode === "default" && !new URLSearchParams(window.location.search).has("standard")) navigate("/beta");
+  };
+
   useEffect(() => {
     const t = setInterval(() => setTime(new Date()), 1000);
     // Load operators for shift lookup
@@ -102,6 +113,7 @@ export default function POSLogin() {
             setRegisterIp(reg.ip_address);
             sessionStorage.setItem("pos_register_ip", reg.ip_address);
           }
+          applyBetaMode(reg);
         } else {
           // Bad boot identity — drop it so the lane does not retry it forever.
           clearLaneRegisterId();
@@ -127,6 +139,8 @@ export default function POSLogin() {
           if (reg.status === "offline" || reg.status === "maintenance") {
             toast({ title: "Register Unavailable", description: `Register "${currentReg}" is ${reg.status}. Please select an available register.`, variant: "destructive" });
             openForcedConfig();
+          } else {
+            applyBetaMode(reg);
           }
         }
       }).catch(() => {});
@@ -215,6 +229,7 @@ export default function POSLogin() {
       status: "online",
       ip_address: detectedIp || reg.ip_address
     }).catch(() => {});
+    applyBetaMode(reg);
     setConfigLoading(false);
     setForceConfig(false);
     setShowConfig(false);
@@ -586,12 +601,14 @@ export default function POSLogin() {
           >
             {loginMode === "pinpad" ? <><Keyboard className="w-3.5 h-3.5" /> Switch to keyboard login</> : <><Grid3x3 className="w-3.5 h-3.5" /> Switch to pinpad login</>}
           </button>
-          <button
-            onClick={() => navigate("/beta")}
-            className="text-blue-400/50 hover:text-blue-300 text-xs w-full flex items-center justify-center gap-1.5 transition-colors"
-          >
-            <FlaskConical className="w-3.5 h-3.5" /> Try the beta register
-          </button>
+          {betaMode !== "off" && (
+            <button
+              onClick={() => navigate("/beta")}
+              className="text-blue-400/50 hover:text-blue-300 text-xs w-full flex items-center justify-center gap-1.5 transition-colors"
+            >
+              <FlaskConical className="w-3.5 h-3.5" /> Try the beta register
+            </button>
+          )}
         </div>
 
         <POSVersionButton

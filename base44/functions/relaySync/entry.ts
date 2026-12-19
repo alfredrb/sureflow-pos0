@@ -605,6 +605,8 @@ export default async function (req: Request): Promise<Response> {
           store_id: storeId,
           offline_capture: true,
           training_mode: !!sale.training_mode,
+          // Rung on the beta register screen while the store was offline.
+          ...(sale.beta_register === true ? { beta_register: true } : {}),
         });
 
         if (!sale.training_mode) {

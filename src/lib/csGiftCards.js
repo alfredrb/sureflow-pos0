@@ -3,6 +3,7 @@
 // computes them from the stored balance and appends to the card's history.
 
 import { base44 } from "@/api/data";
+import { betaStamp } from "@/lib/betaLane";
 
 export const GC_TX_LABELS = {
   sale: "Sold",
@@ -31,7 +32,7 @@ async function cardAction(action, card, operator, extra = {}) {
   const res = await base44.functions.invoke("giftCardAction", {
     action, card_number: card.card_number,
     operator_id: operator?.operator_id || "", operator_name: operator?.full_name || "",
-    register_id: registerId(), store_id: storeId(), ...extra,
+    register_id: registerId(), store_id: storeId(), ...betaStamp(), ...extra,
   });
   return res.data;
 }

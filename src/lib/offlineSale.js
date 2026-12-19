@@ -1,5 +1,6 @@
 import { queueOfflineSale } from "@/lib/relayClient";
 import { toSaleLine } from "@/lib/saleLines";
+import { betaStamp } from "@/lib/betaLane";
 
 /**
  * Hands a completed offline sale to the relay outbox. The relay uploads it to the
@@ -21,6 +22,7 @@ export async function submitOfflineSale({ txId, operator, registerId, cart, subt
     amount_tendered: amountTendered,
     change_due: changeDue,
     offline_capture: true,
+    ...betaStamp(),
     tax_exempt_id: taxExemptId || null,
     sale_date: new Date().toISOString(),
     store_id: sessionStorage.getItem("pos_store_id") || "",

@@ -4,6 +4,7 @@ import { printReceipt } from "@/lib/printReceipt";
 import { buildPanelReceiptProps } from "@/lib/posReceiptContext";
 import { normalizeTxId } from "@/lib/txLookupId";
 import { toSaleLine } from "@/lib/saleLines";
+import { betaStamp } from "@/lib/betaLane";
 import { markSerialReturned, recordSerializedSales, itemHasSerials, isSerialSoldForSku, verifySerialInStock } from "@/lib/serialUtils";
 
 // The item exchange flow: look up the sale, pick what comes back and what goes out,
@@ -158,6 +159,7 @@ export default function useExchangeFlow({ operator, products, loadData, toast, o
       payment_method: origTx.payment_method,
       status: "completed",
       refund_type: "exchange",
+      ...betaStamp(),
       amount_tendered: Math.max(0, diff),
       change_due: diff < 0 ? Math.abs(diff) : 0
     });

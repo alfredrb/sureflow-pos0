@@ -108,6 +108,9 @@ function TxRow({ tx, onView, onPrint, showStore, storeName }) {
         {tx.self_checkout && (
           <span className="ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 align-middle">SCO</span>
         )}
+        {tx.beta_register && (
+          <span className="ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-100 text-purple-700 align-middle">BETA</span>
+        )}
       </td>
       <td className="px-3 py-3 text-gray-500 capitalize text-sm">{tx.payment_method}</td>
       <td className="px-3 py-3">
@@ -211,7 +214,8 @@ export default function AdminTransactions() {
       t.customer_id?.toLowerCase().includes(search.toLowerCase());
     const matchStatus = statusFilter === "all" || t.status === statusFilter || t.refund_type === statusFilter;
     const matchSource = sourceFilter === "all"
-      || (sourceFilter === "sco" ? !!t.self_checkout : !t.self_checkout);
+      || (sourceFilter === "beta" ? !!t.beta_register
+        : sourceFilter === "sco" ? !!t.self_checkout : !t.self_checkout);
     return matchSearch && matchStatus && matchSource;
   });
 
@@ -288,6 +292,7 @@ export default function AdminTransactions() {
             <SelectItem value="all">All Lanes</SelectItem>
             <SelectItem value="register">Cashiered Registers</SelectItem>
             <SelectItem value="sco">Self-Checkout</SelectItem>
+            <SelectItem value="beta">Beta Register</SelectItem>
           </SelectContent>
         </Select>
         <Select value={statusFilter} onValueChange={setStatusFilter}>
@@ -368,6 +373,9 @@ export default function AdminTransactions() {
                   <span className="font-medium">{detail.register_id}</span>
                   {detail.self_checkout && (
                     <span className="ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">SELF-CHECKOUT</span>
+                  )}
+                  {detail.beta_register && (
+                    <span className="ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">BETA REGISTER</span>
                   )}
                 </div>
                 <div><span className="text-gray-500 block text-xs">Payment</span><span className="font-medium capitalize">{detail.payment_method}</span></div>

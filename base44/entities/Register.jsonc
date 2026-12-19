@@ -47,6 +47,21 @@
       "default": false,
       "description": "Enable Item Exchange on this register"
     },
+    "beta_mode": {
+      "type": "string",
+      "enum": [
+        "off",
+        "optional",
+        "default"
+      ],
+      "enumColors": [
+        "gray",
+        "blue",
+        "purple"
+      ],
+      "default": "optional",
+      "description": "How this lane uses the beta register screen. off = the lane never opens the beta: the link is hidden on its sign-on screen and the beta sign-on sends the lane back to the standard register. optional = the standard register opens first, with a link to the beta on the sign-on screen; this is how every lane behaved before the setting existed and how a blank value reads. default = the lane opens the beta sign-on first, and the standard register stays reachable from the beta sign-on screen. Ignored on a self-checkout lane, which always opens the customer screen."
+    },
     "feature_self_checkout": {
       "type": "boolean",
       "default": false,

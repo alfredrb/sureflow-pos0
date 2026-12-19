@@ -8,6 +8,7 @@ import POSTrainingDueDialog from "@/components/pos/POSTrainingDueDialog";
 import { checkSignOn } from "@/lib/betaSignOn";
 import { fetchDueTraining } from "@/lib/training";
 import { getLaneRegisterId } from "@/lib/laneIdentity";
+import { betaModeOf } from "@/lib/betaLane";
 import { resolveRelayFromStore } from "@/lib/laneRelayResolve";
 import { runSignOnUpdateNotices } from "@/lib/signOnUpdateNotice";
 import usePoleWelcome from "@/hooks/usePoleWelcome";
@@ -42,6 +43,8 @@ export default function BetaLogin() {
       setRegisterChecked(true);
       if (!reg) return;
       if (reg.feature_self_checkout) { navigate("/sco"); return; }
+      // The beta is switched off for this lane in Admin > Registers.
+      if (betaModeOf(reg) === "off") { navigate("/pos", { replace: true }); return; }
       sessionStorage.setItem("pos_register_num", reg.register_id);
       if (reg.store_id) sessionStorage.setItem("pos_store_id", reg.store_id);
       resolveRelayFromStore(reg.store_id).catch(() => {});
@@ -92,7 +95,7 @@ export default function BetaLogin() {
         <div className="flex items-center gap-4 text-sm">
           <span className="font-mono text-background/70">{registerNum || "No register"}</span>
           <span>{time.toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })}</span>
-          <Link to="/pos" className="rounded-full border border-background/30 px-3 py-1 text-xs hover:bg-background/10">Standard register</Link>
+          <Link to="/pos?standard=1" className="rounded-full border border-background/30 px-3 py-1 text-xs hover:bg-background/10">Standard register</Link>
         </div>
       </header>
 
