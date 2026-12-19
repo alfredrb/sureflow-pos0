@@ -25,7 +25,7 @@ export default function POSReceiptDialog({ receiptData, taxExempt, storeConfig, 
             <div className="text-center font-bold border-b pb-2">RECEIPT</div>
             <div className="space-y-1">
               <div>TX ID: {receiptData.transactionId}</div>
-              <div>Date: {new Date().toLocaleString()}</div>
+              <div>Date: {new Date(receiptData.completedAt).toLocaleString()}</div>
               <div>Register: {receiptData.registerName}</div>
               <div>Operator: {receiptData.operatorName}</div>
             </div>

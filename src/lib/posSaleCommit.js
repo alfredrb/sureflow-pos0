@@ -11,6 +11,8 @@ export function buildReceipt({
 }) {
   return {
     transactionId: txId,
+    // When the sale was completed. The receipt on screen shows this, not a running clock.
+    completedAt: new Date().toISOString(),
     operatorName: operator?.full_name || "",
     registerName: registerId,
     items: cart, subtotal, tax, total,

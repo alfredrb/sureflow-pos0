@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { TENDER_OPTIONS, balanceDue, changeFrom, isSettled, resolveTenderAmount } from "@/lib/tenderSplit";
 import { hasCustomerSurface, customerSurfaceLabel, enterNumberOnPinpad, confirmAmountOnPinpad, promptOnPinpad } from "@/lib/pinpadFlow";
 import { showTenderPromptOnPole } from "@/lib/poleStates";
@@ -64,7 +64,7 @@ export default function usePaymentFlow({
   // A sale paid only in cash, check and/or store credit skips the approval: the tender is
   // already in the cashier's hand, so there is nothing left for the customer to confirm.
   const noApprovalNeeded = tenders.length > 0 && tenders.every(t => ["cash", "check", "store_credit"].includes(t.method));
-  const submitWithPadApproval = async () => {
+  const approveThenSubmit = async () => {
     // The sale's own promise is handed back, so a caller can wait for it to be saved.
     if (noApprovalNeeded || !hasCustomerSurface(pad)) return onSubmit();
     setPadBusy("confirm"); setPadNote("");
@@ -76,6 +76,14 @@ export default function usePaymentFlow({
       return;
     }
     return onSubmit();
+  };
+  // One press at a time: a second press while the customer is approving or the sale is
+  // being saved does nothing.
+  const submitting = useRef(false);
+  const submitWithPadApproval = async () => {
+    if (submitting.current) return;
+    submitting.current = true;
+    try { return await approveThenSubmit(); } finally { submitting.current = false; }
   };
 
   const onCheckAccepted = (t) => {

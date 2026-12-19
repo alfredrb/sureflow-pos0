@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { buildReceipt, commitSaleTransaction, lookupGiftCardTender, commitGiftCardSale } from "@/lib/posSaleCommit";
 import { appliedTotal, balanceDue, changeFrom, isSettled, primaryTender, tendersAllowed } from "@/lib/tenderSplit";
 import { submitOfflineSale } from "@/lib/offlineSale";
@@ -38,7 +38,19 @@ export default function usePosSaleCompletion({
   const [giftCardError, setGiftCardError] = useState("");
   const [giftCardResult, setGiftCardResult] = useState(null); // { approved: bool, card: {...}, message: string }
 
+  // One save per sale. `saving` is set while a sale is being saved. `savedCart` is the cart
+  // of the sale completed last, so a press that lands after the save but before the screen
+  // has cleared is refused as well.
+  const saving = useRef(false);
+  const savedCart = useRef(null);
+  const once = (save) => async () => {
+    if (saving.current || savedCart.current === cart) return;
+    saving.current = true;
+    try { await save(); } finally { saving.current = false; }
+  };
+
   const clearSaleState = () => {
+    savedCart.current = cart;
     setCart([]); setPaymentOpen(false); setAmountTendered("");
     setTenders([]); setGiftCardMode(false);
     setTaxExemptAppliedId(""); setLoyaltyMember(null); setLoyaltyAppliedAmount(0);
@@ -229,6 +241,7 @@ export default function usePosSaleCompletion({
     tenders, setTenders, amountTendered, setAmountTendered,
     giftCardMode, setGiftCardMode, giftCardNumber, setGiftCardNumber,
     giftCardAmount, setGiftCardAmount, giftCardError, giftCardValidating, giftCardResult,
-    completeSale, validateGiftCardTender, closeGiftCardResult, completeGiftCardSale,
+    completeSale: once(completeSale), validateGiftCardTender, closeGiftCardResult,
+    completeGiftCardSale: once(completeGiftCardSale),
   };
 }

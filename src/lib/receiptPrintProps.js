@@ -3,6 +3,8 @@
 export function buildReceiptPrintProps({ receiptData, taxExempt, storeConfig, storeInfo, operator, registerId }) {
   return {
     transactionId: receiptData.transactionId,
+    // The sale's own time, so a reprint carries the same time as the first copy.
+    date: receiptData.completedAt,
     operatorName: receiptData.operatorName,
     registerName: receiptData.registerName,
     items: receiptData.items,

@@ -17,7 +17,7 @@ export default function BetaReceiptPaper({ receipt }) {
       <p className="border-b border-border pb-2 text-center font-bold">RECEIPT</p>
       <div className="space-y-1 py-2">
         <p>TX ID: {receipt.transactionId}</p>
-        <p>Date: {new Date().toLocaleString()}</p>
+        <p>Date: {new Date(receipt.completedAt).toLocaleString()}</p>
         <p>Register: {receipt.registerName}</p>
         <p>Operator: {receipt.operatorName}</p>
       </div>
