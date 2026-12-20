@@ -1,5 +1,6 @@
 import React from "react";
 import { Edit2, Building2, Globe2, MapPin, Monitor, GitMerge, Trash2 } from "lucide-react";
+import StoreBetaSwitch from "@/components/stores/StoreBetaSwitch";
 
 const TYPE_LABELS = {
   supercenter: "Supercenter",
@@ -19,7 +20,7 @@ const TYPE_CLS = {
 
 // The chain directory. Lane count comes from the registers already loaded by the page
 // so a store's real footprint is visible without opening it.
-export default function StoreDirectoryTable({ stores, laneCounts, onEdit, onView, onMerge, onDelete, duplicateNumbers = [] }) {
+export default function StoreDirectoryTable({ stores, laneCounts, onEdit, onView, onMerge, onDelete, onBeta, duplicateNumbers = [] }) {
   if (stores.length === 0) {
     return (
       <div className="rounded-2xl border border-gray-100 bg-white py-16 text-center shadow-sm">
@@ -42,6 +43,7 @@ export default function StoreDirectoryTable({ stores, laneCounts, onEdit, onView
               <th className="px-3 py-3 text-left">Manager</th>
               <th className="px-3 py-3 text-right">Lanes</th>
               <th className="px-3 py-3 text-left">Status</th>
+              <th className="whitespace-nowrap px-3 py-3 text-left">Beta register</th>
               <th className="px-3 py-3"></th>
             </tr>
           </thead>
@@ -89,6 +91,9 @@ export default function StoreDirectoryTable({ stores, laneCounts, onEdit, onView
                   <span className={`rounded-full px-2 py-1 text-[10px] font-medium ${s.status === "inactive" ? "bg-gray-100 text-gray-500" : "bg-emerald-100 text-emerald-700"}`}>
                     {s.status === "inactive" ? "Inactive" : "Active"}
                   </span>
+                </td>
+                <td className="px-3 py-3">
+                  <StoreBetaSwitch store={s} onChange={onBeta} />
                 </td>
                 <td className="px-3 py-3">
                   <div className="flex justify-end gap-1">

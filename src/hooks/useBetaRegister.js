@@ -161,7 +161,8 @@ export default function useBetaRegister() {
   useEffect(() => {
     const raw = sessionStorage.getItem("pos_operator");
     if (!raw) { navigate("/beta"); return; }
-    // The beta is switched off for this lane in Admin > Registers.
+    // The beta is off for this lane: switched off in Admin > Registers, or not switched
+    // on for its store by HQ.
     if (sessionStorage.getItem("pos_beta_mode") === "off") { navigate("/pos/register", { replace: true }); return; }
     const op = JSON.parse(raw);
     setOperator(op);

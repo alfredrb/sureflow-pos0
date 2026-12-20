@@ -17,7 +17,7 @@ import PoleDisplaySection from "@/components/registers/PoleDisplaySection";
 import CustomerMonitorSection from "@/components/registers/CustomerMonitorSection";
 import SelfCheckoutSection from "@/components/registers/SelfCheckoutSection";
 import BetaRegisterSection from "@/components/registers/BetaRegisterSection";
-import { betaModeLabel, betaModeOf } from "@/lib/betaLane";
+import { betaModeOf, betaStoreSet, laneBetaLabel } from "@/lib/betaLane";
 import { pinpadLabel } from "@/lib/pinpadProfiles";
 import { poleLabel } from "@/lib/poleDisplayProfiles";
 import PXEBootstrapDialog from "@/components/registers/PXEBootstrapDialog";
@@ -68,6 +68,9 @@ export default function AdminRegisters() {
     () => Object.fromEntries((stores || []).map(s => [s.store_number, s.name])),
     [stores]
   );
+  // Stores HQ has switched the beta register on for. A lane's own beta setting only
+  // applies inside one of them.
+  const betaStores = useMemo(() => betaStoreSet(stores), [stores]);
 
   const load = async () => {
     const [regs, ops, hardware, layouts] = await Promise.all([
@@ -203,7 +206,7 @@ export default function AdminRegisters() {
               <div className="flex justify-between"><span className="text-gray-400">Self-Checkout</span><span className="text-gray-700 text-xs">{r.feature_self_checkout ? `Yes${r.attendant_register_id ? ` · att. ${r.attendant_register_id}` : ""}` : r.feature_attendant ? "Attendant station" : "—"}</span></div>
               <div className="flex justify-between"><span className="text-gray-400">MAC</span><span className="text-gray-700 font-mono text-xs">{r.mac_address || "—"}</span></div>
               <div className="flex justify-between"><span className="text-gray-400">Boot Profile</span><span className="text-gray-700 text-xs">{r.boot_profile || "local_disk"}</span></div>
-              <div className="flex justify-between"><span className="text-gray-400">Beta Register</span><span className="text-gray-700 text-xs">{r.feature_self_checkout ? "—" : betaModeLabel(r)}</span></div>
+              <div className="flex justify-between"><span className="text-gray-400">Beta Register</span><span className="text-gray-700 text-xs">{r.feature_self_checkout ? "—" : laneBetaLabel(r, betaStores.has(r.store_id))}</span></div>
             </div>
             <div className="flex gap-2">
               <Button variant="outline" size="sm" onClick={() => openEdit(r)} className="flex-1"><Edit2 className="w-3 h-3 mr-1" /> Edit</Button>
@@ -361,7 +364,7 @@ export default function AdminRegisters() {
             {/* Scoped: an SCO lane's attendant station must be a lane in the same store,
                 never another store's register. */}
             <SelfCheckoutSection form={form} setForm={setForm} registers={scopedRegisters} />
-            <BetaRegisterSection form={form} setForm={setForm} />
+            <BetaRegisterSection form={form} setForm={setForm} storeOn={betaStores.has(form.store_id)} />
             <HardwareProfileSection form={form} setForm={setForm} keyboardOptions={keyboardOptions} />
             <Button onClick={save} className="w-full bg-blue-600 hover:bg-blue-700">{editing ? "Update" : "Add"} Register</Button>
           </div>

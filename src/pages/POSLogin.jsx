@@ -14,7 +14,7 @@ import POSCredentialPinpad from "@/components/pos/POSCredentialPinpad";
 import ShiftLookupDialog from "@/components/pos/ShiftLookupDialog";
 import { verifyOperatorCredentials, SUPERVISOR_ROLES, CONFIG_ROLES } from "@/lib/operatorAuth";
 import { getLaneRegisterId, clearLaneRegisterId } from "@/lib/laneIdentity";
-import { betaModeOf } from "@/lib/betaLane";
+import { loadLaneBetaMode } from "@/lib/betaLane";
 import { useNetworkStatus } from "@/hooks/useNetworkStatus";
 import LaneRelayDiagnostic from "@/components/pos/LaneRelayDiagnostic";
 import { resolveRelayFromStore } from "@/lib/laneRelayResolve";
@@ -67,11 +67,13 @@ export default function POSLogin() {
   const navigate = useNavigate();
   const { toast } = useToast();
 
-  // The lane's beta setting from Admin > Registers. "default" opens the beta sign-on,
-  // unless the associate came here from its Standard register link. "off" hides the link.
-  const [betaMode, setBetaMode] = useState(() => sessionStorage.getItem("pos_beta_mode") || "optional");
-  const applyBetaMode = (reg) => {
-    const mode = betaModeOf(reg);
+  // The lane's beta setting from Admin > Registers, once HQ has switched the beta on for
+  // the lane's store. "default" opens the beta sign-on, unless the associate came here
+  // from its Standard register link. "off" hides the link, and so does a lane whose
+  // setting has not been read yet.
+  const [betaMode, setBetaMode] = useState(() => sessionStorage.getItem("pos_beta_mode") || "off");
+  const applyBetaMode = async (reg) => {
+    const mode = await loadLaneBetaMode(reg);
     setBetaMode(mode);
     sessionStorage.setItem("pos_beta_mode", mode);
     if (mode === "default" && !new URLSearchParams(window.location.search).has("standard")) navigate("/beta");
@@ -113,7 +115,7 @@ export default function POSLogin() {
             setRegisterIp(reg.ip_address);
             sessionStorage.setItem("pos_register_ip", reg.ip_address);
           }
-          applyBetaMode(reg);
+          return applyBetaMode(reg);
         } else {
           // Bad boot identity — drop it so the lane does not retry it forever.
           clearLaneRegisterId();
@@ -140,7 +142,7 @@ export default function POSLogin() {
             toast({ title: "Register Unavailable", description: `Register "${currentReg}" is ${reg.status}. Please select an available register.`, variant: "destructive" });
             openForcedConfig();
           } else {
-            applyBetaMode(reg);
+            return applyBetaMode(reg);
           }
         }
       }).catch(() => {});

@@ -1,10 +1,12 @@
 import React from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { BETA_MODES, betaModeOf } from "@/lib/betaLane";
+import HqLockBadge from "@/components/settings/HqLockBadge";
 
 // Beta register setting on the register dialog: whether this lane may open the beta
-// screen, and whether it opens it first.
-export default function BetaRegisterSection({ form, setForm }) {
+// screen, and whether it opens it first. It only applies once HQ has switched the beta
+// on for the lane's store (storeOn); until then the dialog says so.
+export default function BetaRegisterSection({ form, setForm, storeOn }) {
   const mode = betaModeOf(form);
   const current = BETA_MODES.find((m) => m.value === mode);
   return (
@@ -21,6 +23,16 @@ export default function BetaRegisterSection({ form, setForm }) {
         <p className="text-xs text-gray-400 mt-1">
           {form.feature_self_checkout ? "A self-checkout lane always opens the customer screen." : current?.description}
         </p>
+        {!storeOn && !form.feature_self_checkout && (
+          <div className="mt-3 flex items-start gap-2 border-t border-gray-200 pt-3">
+            <HqLockBadge className="flex-shrink-0" />
+            <p className="text-xs text-gray-500">
+              {form.store_id
+                ? `The beta is not switched on for store ${form.store_id}, so this lane stays on the standard register. The setting above applies once HQ switches it on in Stores.`
+                : "This lane is not assigned to a store, so it stays on the standard register. HQ switches the beta on store by store."}
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -151,6 +151,27 @@ export default function AdminStores() {
     setDeleting(null);
   };
 
+  // HQ's rollout switch for the beta register. A store's lanes can open the beta only
+  // once it is on here; each lane then follows its own setting in Registers.
+  const setBeta = async (store, on) => {
+    await base44.entities.Store.update(store.id, { beta_enabled: on });
+    logAuditEvent({
+      action: on ? "Switched Beta Register On For Store" : "Switched Beta Register Off For Store",
+      category: "configuration",
+      description: on
+        ? `Switched the beta register on for store ${store.store_number} (${store.name}). Its lanes follow their own beta setting in Registers from their next sign-on.`
+        : `Switched the beta register off for store ${store.store_number} (${store.name}). None of its lanes opens the beta from their next sign-on, whatever their own setting.`,
+      page: "/admin/stores",
+      store_id: store.store_number,
+      changes: [{ field: "beta_enabled", from: String(store.beta_enabled === true), to: String(on) }],
+    });
+    toast({
+      title: on ? "Beta register switched on" : "Beta register switched off",
+      description: `${store.store_number} · ${store.name}. Lanes pick it up at their next sign-on.`,
+    });
+    await refreshStores();
+  };
+
   // Jump straight into a store's data by pointing the whole panel at it.
   const viewStore = (s) => {
     setActiveStoreId(s.store_number);
@@ -226,6 +247,7 @@ export default function AdminStores() {
         onView={viewStore}
         onMerge={setMerging}
         onDelete={setDeleting}
+        onBeta={setBeta}
         duplicateNumbers={duplicateNumbers}
       />
 

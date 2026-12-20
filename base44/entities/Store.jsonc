@@ -57,6 +57,11 @@
       "default": "active",
       "description": "Inactive stores are hidden from the POS and most central views"
     },
+    "beta_enabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "HQ's rollout switch for the beta register screen, set per store on the Stores page. true = this store's lanes follow their own beta setting from Registers (off, optional or opens by default). false or blank = no lane in this store opens the beta, whatever its own setting says: the link is hidden on the sign-on screen and the beta sign-on sends the lane back to the standard register. A lane reads it each time a sign-on screen opens, so a change reaches a lane at its next sign-on, not in the middle of a shift. A lane that belongs to no store never opens the beta. Where two Store records share a number, the beta is on for that number when either record has it on."
+    },
     "opened_date": {
       "type": "string",
       "format": "date"

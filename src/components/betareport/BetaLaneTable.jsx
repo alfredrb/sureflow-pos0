@@ -4,12 +4,12 @@ import BetaLaneRow from "@/components/betareport/BetaLaneRow";
 const HEADS = ["Standard sales", "Standard revenue", "Beta sales", "Beta revenue"];
 
 // The same comparison lane by lane, beside the beta setting each lane has now.
-export default function BetaLaneTable({ lanes, showStore, storeNames }) {
+export default function BetaLaneTable({ lanes, showStore, storeNames, betaStores }) {
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
       <div className="border-b border-border px-5 py-3.5">
         <p className="text-sm font-semibold text-foreground">By lane</p>
-        <p className="mt-0.5 text-xs text-muted-foreground">Each lane that rang a sale in these dates, with the beta setting it has now in Registers.</p>
+        <p className="mt-0.5 text-xs text-muted-foreground">Each lane that rang a sale in these dates, with the beta setting it has now.</p>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
@@ -23,7 +23,7 @@ export default function BetaLaneTable({ lanes, showStore, storeNames }) {
           </thead>
           <tbody className="divide-y divide-border">
             {lanes.map((lane) => (
-              <BetaLaneRow key={lane.register_id} lane={lane} showStore={showStore} storeName={storeNames[lane.store_id]} />
+              <BetaLaneRow key={lane.register_id} lane={lane} showStore={showStore} storeName={storeNames[lane.store_id]} storeOn={betaStores.has(lane.register?.store_id)} />
             ))}
           </tbody>
         </table>

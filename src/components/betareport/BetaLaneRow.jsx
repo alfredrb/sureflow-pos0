@@ -1,11 +1,12 @@
 import React from "react";
-import { betaModeLabel } from "@/lib/betaLane";
+import { laneBetaLabel } from "@/lib/betaLane";
 import { money, share, whole } from "@/lib/betaReport";
 
-const settingOf = (register) => (!register ? "—" : register.feature_self_checkout ? "Self-checkout" : betaModeLabel(register));
+// A lane's own setting, or that HQ has not switched the beta on for its store.
+const settingOf = (register, storeOn) => (!register ? "—" : register.feature_self_checkout ? "Self-checkout" : laneBetaLabel(register, storeOn));
 
 // One lane on the beta report: its sales on each screen and the setting it has now.
-export default function BetaLaneRow({ lane, showStore, storeName }) {
+export default function BetaLaneRow({ lane, showStore, storeName, storeOn }) {
   const { register, standard, beta } = lane;
   return (
     <tr className="hover:bg-muted/50">
@@ -20,7 +21,7 @@ export default function BetaLaneRow({ lane, showStore, storeName }) {
           </div>
         </div>
       </td>
-      <td className="px-3 py-3 text-muted-foreground">{settingOf(register)}</td>
+      <td className="px-3 py-3 text-muted-foreground">{settingOf(register, storeOn)}</td>
       <td className="px-3 py-3 text-right font-medium text-foreground">{whole(standard.sales)}</td>
       <td className="px-3 py-3 text-right text-muted-foreground">{money(standard.revenue)}</td>
       <td className="px-3 py-3 text-right font-medium text-foreground">{whole(beta.sales)}</td>

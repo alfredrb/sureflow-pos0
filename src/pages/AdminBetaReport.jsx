@@ -3,6 +3,7 @@ import { AlertTriangle } from "lucide-react";
 import { useStoreScope } from "@/components/admin/StoreScopeProvider";
 import { storeToday } from "@/lib/storeDate";
 import { activity, daysBack, loadBetaReport } from "@/lib/betaReport";
+import { betaStoreSet } from "@/lib/betaLane";
 import BetaReportRangeBar from "@/components/betareport/BetaReportRangeBar";
 import BetaComparisonCard from "@/components/betareport/BetaComparisonCard";
 import BetaPaymentMix from "@/components/betareport/BetaPaymentMix";
@@ -19,6 +20,7 @@ export default function AdminBetaReport() {
   const scopeKey = access.storeScope === "all" ? "all" : (access.storeScope || []).join(",");
   const rangeOk = !!range.from && !!range.to && range.from <= range.to;
   const storeNames = useMemo(() => Object.fromEntries((stores || []).map((s) => [s.store_number, s.name])), [stores]);
+  const betaStores = useMemo(() => betaStoreSet(stores), [stores]);
 
   // Reloads when the dates change or the store picked in the panel changes.
   useEffect(() => {
@@ -59,7 +61,7 @@ export default function AdminBetaReport() {
           )}
           <BetaComparisonCard standard={report.totals.standard} beta={report.totals.beta} />
           <BetaPaymentMix payments={report.payments} standardSales={report.totals.standard.sales} betaSales={report.totals.beta.sales} />
-          {report.lanes.length > 0 && <BetaLaneTable lanes={report.lanes} showStore={isChainWide} storeNames={storeNames} />}
+          {report.lanes.length > 0 && <BetaLaneTable lanes={report.lanes} showStore={isChainWide} storeNames={storeNames} betaStores={betaStores} />}
           <p className="text-xs text-muted-foreground">
             Sales and revenue count completed sales, as on Transactions, by the day each was recorded. An exchange also counts as a sale, for the difference paid or given back. Self-checkout and training sales are left out. Sales rung before the beta mark was added count as standard.
           </p>

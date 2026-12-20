@@ -8,7 +8,7 @@ import POSTrainingDueDialog from "@/components/pos/POSTrainingDueDialog";
 import { checkSignOn } from "@/lib/betaSignOn";
 import { fetchDueTraining } from "@/lib/training";
 import { getLaneRegisterId } from "@/lib/laneIdentity";
-import { betaModeOf } from "@/lib/betaLane";
+import { loadLaneBetaMode } from "@/lib/betaLane";
 import { resolveRelayFromStore } from "@/lib/laneRelayResolve";
 import { runSignOnUpdateNotices } from "@/lib/signOnUpdateNotice";
 import usePoleWelcome from "@/hooks/usePoleWelcome";
@@ -38,18 +38,20 @@ export default function BetaLogin() {
   useEffect(() => {
     const id = getLaneRegisterId() || sessionStorage.getItem("pos_register_num");
     if (!id) { setRegisterChecked(true); return; }
-    base44.entities.Register.filter({ register_id: id }).then(regs => {
+    base44.entities.Register.filter({ register_id: id }).then(async regs => {
       const reg = regs[0];
-      setRegisterChecked(true);
-      if (!reg) return;
+      if (!reg) { setRegisterChecked(true); return; }
       if (reg.feature_self_checkout) { navigate("/sco"); return; }
-      // The beta is switched off for this lane in Admin > Registers.
-      sessionStorage.setItem("pos_beta_mode", betaModeOf(reg));
-      if (betaModeOf(reg) === "off") { navigate("/pos", { replace: true }); return; }
+      // The beta is off for this lane: switched off in Admin > Registers, or not yet
+      // switched on for its store by HQ.
+      const mode = await loadLaneBetaMode(reg);
+      sessionStorage.setItem("pos_beta_mode", mode);
+      if (mode === "off") { navigate("/pos", { replace: true }); return; }
       sessionStorage.setItem("pos_register_num", reg.register_id);
       if (reg.store_id) sessionStorage.setItem("pos_store_id", reg.store_id);
       resolveRelayFromStore(reg.store_id).catch(() => {});
       setRegisterNum(reg.register_id);
+      setRegisterChecked(true);
     });
   }, []);
 
