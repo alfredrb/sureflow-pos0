@@ -24,10 +24,15 @@ export async function checkOperatorPin(base44, { operator_id, pin, roles, requir
   if (!id && !roleList) return { ok: false, error: "Enter Operator ID and PIN" };
 
   const query = id ? { operator_id: id, pin: p } : { pin: p, role: { $in: roleList } };
-  const ops = await base44.asServiceRole.entities.Operator.filter(query);
+  const found = await base44.asServiceRole.entities.Operator.filter(query);
+  // Vendors are outside parties and sign in nowhere: a vendor's ID and PIN are refused at
+  // every prompt, whatever their status or POS access says. A PIN-only prompt passes over
+  // them, so an associate who shares a vendor's PIN is still found.
+  const ops = id ? found : found.filter((o) => o.role !== "vendor");
   const op = id ? ops[0] : ops.find((o) => o.status === "active") || ops[0];
   const denied = roleList ? `Invalid credentials — ${roleLabel(roleList)} required` : "Invalid Operator ID or PIN";
   if (!op) return { ok: false, error: denied };
+  if (op.role === "vendor") return { ok: false, error: "Vendor operators cannot sign in" };
   if (require_active && op.status !== "active") return { ok: false, error: "This operator is not active" };
   if (roleList && !roleList.includes(op.role)) return { ok: false, error: denied };
   if (!ignorePosAccess && op.pos_access === false) return { ok: false, error: "This operator's POS access is disabled" };

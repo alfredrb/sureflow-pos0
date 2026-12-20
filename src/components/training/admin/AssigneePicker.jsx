@@ -11,8 +11,9 @@ const toggle = (list, value) => (list.includes(value) ? list.filter((v) => v !==
 export default function AssigneePicker({ roles, operatorIds, operators, onRolesChange, onOperatorsChange }) {
   const [search, setSearch] = useState("");
   const q = search.trim().toLowerCase();
-  const shown = operators.filter((o) =>
-    !q || (o.full_name || "").toLowerCase().includes(q) || String(o.operator_id).toLowerCase().includes(q));
+  // Vendors do not sign in, so they are never offered as assignees.
+  const shown = operators.filter((o) => o.role !== "vendor" &&
+    (!q || (o.full_name || "").toLowerCase().includes(q) || String(o.operator_id).toLowerCase().includes(q)));
 
   return (
     <div className="space-y-4">

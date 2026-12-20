@@ -319,7 +319,7 @@ export default function AdminOperators() {
               <div>
                 <label className="text-sm font-medium text-gray-700 mb-1 block">Company ID</label>
                 <Input value={form.company_id || ""} onChange={e => setForm({ ...form, company_id: e.target.value })} placeholder="e.g. VEND-001" />
-                <p className="text-xs text-gray-400 mt-1">Ties this vendor to inventory tagged with this Company ID. They can only view and edit those items.</p>
+                <p className="text-xs text-gray-400 mt-1">Ties this vendor to inventory tagged with this Company ID. Vendor operators cannot sign in, whatever POS Access is set to.</p>
               </div>
             )}
             </TabsContent>

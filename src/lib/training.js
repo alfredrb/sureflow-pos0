@@ -7,7 +7,9 @@ import { storeToday } from "@/lib/storeDate";
 
 const SESSION_KEY = "training_session";
 
-export const POS_ROLES = ["cashier", "csm", "manager", "technician", "loss_prevention", "vendor"];
+// The roles a course can be assigned to. Vendor is left out: vendors do not sign in, so
+// they could never complete a course.
+export const POS_ROLES = ["cashier", "csm", "manager", "technician", "loss_prevention"];
 export const POS_ROLE_LABELS = {
   cashier: "Cashier", csm: "CSM", manager: "Manager",
   technician: "Technician", loss_prevention: "Loss Prevention", vendor: "Vendor",
