@@ -99,6 +99,10 @@ export async function commitSaleTransaction({
     ...(selfCheckout ? { self_checkout: true, self_checkout_register_id: registerId } : {}),
     // Rung on the beta register screen.
     ...betaStamp(),
+    // The store this lane belongs to, saved on the sale itself. A sale placed only by
+    // its lane moves when the lane is moved to another store, and belongs to no store
+    // once the lane is removed. A lane with no store saves nothing here.
+    ...(storeId ? { store_id: storeId } : {}),
   });
   await decrementStock(cart, products, txId);
   try { await recordSerializedSales({ items: cart, transactionId: txId, operator, storeId }); } catch {}

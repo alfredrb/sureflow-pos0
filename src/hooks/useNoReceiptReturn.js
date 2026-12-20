@@ -4,6 +4,7 @@ import { verifyPinOnly } from "@/lib/operatorAuth";
 import { isSerialSoldForSku, markSerialReturned } from "@/lib/serialUtils";
 import { noReceiptMode } from "@/lib/noReceiptModes";
 import { betaStamp } from "@/lib/betaLane";
+import { storeStamp } from "@/lib/laneStore";
 import { makeGiftCardNumber, buildReceiptHTML, printDoc } from "@/lib/noReceiptSlip";
 
 // The no-receipt return flows: who has to authorize, the customer ID check and return
@@ -197,6 +198,7 @@ export default function useNoReceiptReturn({ mode, operator, products, loadData,
         no_receipt: true,
         manager_override_return: isManager,
         ...betaStamp(),
+        ...storeStamp(),
         ...(managerAuth ? { override_operator_id: managerAuth.operator_id, override_operator_name: managerAuth.full_name } : {}),
       });
 
