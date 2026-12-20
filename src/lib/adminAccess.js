@@ -76,7 +76,9 @@ const HQ_DENIED_PAGES = ["/admin/remote-workstation"];
 // The chain's store directory. Creating and renaming stores defines the boundaries every
 // other role is scoped by, so it belongs to HQ alone — a store manager must never be
 // able to edit the record that decides what "their store" means.
-const HQ_ONLY_PAGES = ["/admin/stores"];
+// The beta rollout's performance report sits with it: rolling the beta out store by
+// store is HQ's decision, and the report compares stores a store manager does not see.
+const HQ_ONLY_PAGES = ["/admin/stores", "/admin/beta-performance"];
 
 export function getAdminAccess(operator) {
   const role = resolveAdminRole(operator);

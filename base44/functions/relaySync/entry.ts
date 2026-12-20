@@ -566,6 +566,8 @@ export default async function (req: Request): Promise<Response> {
     // Stock deltas are applied as movements so concurrent stores never clobber each other.
     const stockDeltas: Record<string, number> = {};
     const SALE_LINE_FIELDS = ['sku', 'name', 'qty', 'price', 'total', 'tax_rate', 'discount_type', 'discount_percentage', 'original_price', 'serial_numbers'];
+    // A count of seconds the lane sent with the sale; anything else reads as none.
+    const wholeSeconds = (v: any) => { const n = Math.round(Number(v)); return Number.isFinite(n) && n > 0 ? n : 0; };
 
     for (const sale of sales) {
       const txId = String(sale?.transaction_id || '').trim();
@@ -607,6 +609,16 @@ export default async function (req: Request): Promise<Response> {
           training_mode: !!sale.training_mode,
           // Rung on the beta register screen while the store was offline.
           ...(sale.beta_register === true ? { beta_register: true } : {}),
+          // What the lane recorded for the productivity reports: its own date, the
+          // units rung (counted here from the lines) and how long the sale took. A lane
+          // on an older build sends none of it and the sale stays out of those reports.
+          ...(/^\d{4}-\d{2}-\d{2}$/.test(String(sale.business_date || '')) ? { business_date: String(sale.business_date) } : {}),
+          item_count: items.reduce((s: number, it: any) => s + (Number(it?.qty) || 0), 0),
+          ...(wholeSeconds(sale.checkout_seconds) > 0 ? {
+            checkout_seconds: wholeSeconds(sale.checkout_seconds),
+            tender_seconds: wholeSeconds(sale.tender_seconds),
+            wait_seconds: wholeSeconds(sale.wait_seconds),
+          } : {}),
         });
 
         if (!sale.training_mode) {

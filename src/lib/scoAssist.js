@@ -54,9 +54,22 @@ export async function createAssistanceRequest({ registerId, storeId, reason, det
   return req;
 }
 
+// Seconds a request has stood open. The record's created time is UTC but is written
+// without a zone, so it is read as UTC here rather than as the lane's local time.
+export function secondsOpen(createdDate, now = Date.now()) {
+  if (!createdDate) return null;
+  const text = String(createdDate);
+  const created = Date.parse(/(Z|[+-]\d\d:?\d\d)$/.test(text) ? text : `${text}Z`);
+  return Number.isFinite(created) ? Math.max(1, Math.round((now - created) / 1000)) : null;
+}
+
 // status: "approved" | "released" | "cancelled"; via: "remote" | "lane".
 export async function resolveAssistanceRequest(req, { status, attendant = null, serial = "", via = "remote" }) {
+  const responseSeconds = secondsOpen(req.created_date);
   await base44.entities.SCOAssistanceRequest.update(req.id, {
+    // How long the lane stood locked, for the self-checkout section of the
+    // productivity report.
+    ...(responseSeconds ? { response_seconds: responseSeconds } : {}),
     status,
     attendant_operator_id: attendant?.operator_id || "",
     attendant_name: attendant?.full_name || "",

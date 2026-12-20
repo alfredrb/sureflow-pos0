@@ -522,7 +522,7 @@ export default function POSRegister() {
     storeConfig, trainingMode, isOffline, offlineTenders: OFFLINE_TENDERS, refreshConnectivity,
     taxExemptAppliedId, setTaxExemptAppliedId, taxExemptProfile,
     loyaltyMember, setLoyaltyMember, loyaltyAppliedAmount, setLoyaltyAppliedAmount,
-    setPaymentOpen, setReceiptData, setLastReceipt,
+    paymentOpen, setPaymentOpen, setReceiptData, setLastReceipt,
     rewardsConfirmedOnPinpad, setRewardsConfirmedOnPinpad,
     poleContext, pinpadContext, writeLog, toast, loadData,
   });

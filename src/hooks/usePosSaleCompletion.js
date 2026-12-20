@@ -6,6 +6,7 @@ import { toLogLine } from "@/lib/saleLines";
 import { collectSaleRating } from "@/lib/pinpadFlow";
 import { showChangeOnPole } from "@/lib/poleDisplayFlow";
 import { showSaleCompleteOnPole } from "@/lib/poleStates";
+import useSaleTiming from "@/hooks/useSaleTiming";
 
 // What the customer actually saved on this sale: every marked-down line plus any
 // rewards credit applied. Shown on the pole after the change screen.
@@ -25,9 +26,11 @@ export default function usePosSaleCompletion({
   taxExemptAppliedId, setTaxExemptAppliedId, taxExemptProfile,
   loyaltyMember, setLoyaltyMember, loyaltyAppliedAmount, setLoyaltyAppliedAmount,
   rewardsConfirmedOnPinpad = false, setRewardsConfirmedOnPinpad,
-  setPaymentOpen, setReceiptData, setLastReceipt,
+  paymentOpen, setPaymentOpen, setReceiptData, setLastReceipt,
   poleContext, pinpadContext, writeLog, toast, loadData,
 }) {
+  // How long this sale takes, saved with it for the productivity reports.
+  const timing = useSaleTiming({ cart, paymentOpen });
   const [amountTendered, setAmountTendered] = useState("");
   // Tenders applied to the sale in progress. One entry = a normal sale, more = split.
   const [tenders, setTenders] = useState([]);
@@ -51,6 +54,7 @@ export default function usePosSaleCompletion({
 
   const clearSaleState = () => {
     savedCart.current = cart;
+    timing.release();
     setCart([]); setPaymentOpen(false); setAmountTendered("");
     setTenders([]); setGiftCardMode(false);
     setTaxExemptAppliedId(""); setLoyaltyMember(null); setLoyaltyAppliedAmount(0);
@@ -70,6 +74,9 @@ export default function usePosSaleCompletion({
     }
     const txId = "TX-" + Date.now().toString(36).toUpperCase();
     const registerId = sessionStorage.getItem("pos_register_num") || "REG-001";
+    // Read once, here: a sale that falls back to the offline outbox keeps the time it
+    // was completed, not the time the cloud gave up.
+    const timed = timing.read();
     // The primary tender is what every existing report reads; the tenders array
     // carries the full split breakdown alongside it.
     const method = primaryTender(tenders);
@@ -104,7 +111,7 @@ export default function usePosSaleCompletion({
         return false;
       }
       try {
-        await submitOfflineSale({ txId, operator, registerId, cart, subtotal, tax, total, paymentMethod: method, amountTendered: tendered, changeDue, tenders, taxExemptId: taxExemptAppliedId });
+        await submitOfflineSale({ txId, operator, registerId, cart, subtotal, tax, total, paymentMethod: method, amountTendered: tendered, changeDue, tenders, taxExemptId: taxExemptAppliedId, timing: timed });
       } catch (e) {
         toast({ title: "Sale Not Saved", description: "The cloud and the local relay are both unavailable. Get a manager.", variant: "destructive" });
         return false;
@@ -130,6 +137,7 @@ export default function usePosSaleCompletion({
         paymentMethod: method, amountTendered: tendered, changeDue, tenders,
         trainingMode, taxExemptId: taxExemptAppliedId,
         loyaltyMember, loyaltyAppliedAmount, rewardsEarned, rewardsConfirmedOnPinpad,
+        timing: timed,
       });
       toast({ title: "Sale Complete", description: `Transaction ${txId} — Change: $${changeDue.toFixed(2)}` });
       writeLog("transaction", `Sale completed — ${cart.length} item(s)`, {
@@ -219,6 +227,7 @@ export default function usePosSaleCompletion({
         cart, products, subtotal, tax, total,
         trainingMode, taxExemptId: taxExemptAppliedId,
         loyaltyMember, loyaltyAppliedAmount, rewardsEarned, rewardsConfirmedOnPinpad,
+        timing: timing.read(),
       });
       toast({ title: "Sale Complete", description: `Transaction ${txId} — Paid with gift card` });
       writeLog("transaction", `Sale completed — ${cart.length} item(s)`, { transaction_id: txId, transaction_total: total, items: cart.map(toLogLine) });

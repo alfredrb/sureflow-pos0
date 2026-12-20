@@ -1,4 +1,4 @@
-import { Users, Receipt, Keyboard, BarChart3, Package, Monitor, Network, Settings, ClipboardList, MonitorSpeaker, Percent, Calendar, DollarSign, AlertTriangle, Clock, CreditCard, ShieldCheck, GraduationCap, Siren, Wrench, Settings as SettingsIcon, ShieldAlert, HardDrive, ShoppingCart, Lock, FileJson, Activity, Award, Store, Building2, UserPlus, UserCog, ScrollText, Megaphone, ClipboardCheck, PackageX, TrendingDown, Scale, MessageSquare, Hash, BookOpen, Banknote, Headphones, GitBranch, MonitorPlay, FlaskConical } from "lucide-react";
+import { Users, Receipt, Keyboard, BarChart3, Package, Monitor, Network, Settings, ClipboardList, MonitorSpeaker, Percent, Calendar, DollarSign, AlertTriangle, Clock, CreditCard, ShieldCheck, GraduationCap, Siren, Wrench, Settings as SettingsIcon, ShieldAlert, HardDrive, ShoppingCart, Lock, FileJson, Activity, Award, Store, Building2, UserPlus, UserCog, ScrollText, Megaphone, ClipboardCheck, PackageX, TrendingDown, Scale, MessageSquare, Hash, BookOpen, Banknote, Headphones, GitBranch, MonitorPlay, FlaskConical, Timer, Gauge } from "lucide-react";
 
 export const adminNavGroups = [
   {
@@ -30,6 +30,7 @@ export const adminNavGroups = [
       { label: "Employee Manager", path: "/admin/employee-manager", icon: UserCog },
       { label: "Shift Scheduling", path: "/admin/shift-scheduling", icon: Clock },
       { label: "Staff Report", path: "/admin/staff-report", icon: BarChart3 },
+      { label: "Associate Productivity", path: "/admin/productivity", icon: Timer },
       { label: "Payroll", path: "/admin/payroll", icon: DollarSign },
       { label: "Training Courses", path: "/admin/training", icon: GraduationCap },
     ],
@@ -41,6 +42,7 @@ export const adminNavGroups = [
       { label: "Vendor Companies", path: "/admin/vendor-companies", icon: Building2 },
       { label: "Transactions", path: "/admin/transactions", icon: Receipt },
       { label: "Beta Register Report", path: "/admin/beta-report", icon: FlaskConical },
+      { label: "Beta Performance", path: "/admin/beta-performance", icon: Gauge },
       { label: "Discounts", path: "/admin/discounts", icon: Percent },
       { label: "Tax Exempt", path: "/admin/tax-exempt", icon: ShieldCheck },
       { label: "Loyalty Members", path: "/admin/loyalty-members", icon: Award },

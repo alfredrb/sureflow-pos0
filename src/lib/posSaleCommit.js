@@ -2,6 +2,7 @@ import { base44 } from "@/api/data";
 import { recordSerializedSales } from "@/lib/serialUtils";
 import { toSaleLine } from "@/lib/saleLines";
 import { betaStamp } from "@/lib/betaLane";
+import { saleFacts } from "@/lib/saleTiming";
 
 // Shared shape of every receipt the POS shows/prints after a sale.
 export function buildReceipt({
@@ -64,7 +65,7 @@ export async function commitSaleTransaction({
   subtotal, tax, total, paymentMethod, amountTendered, changeDue, tenders = [],
   trainingMode = false, taxExemptId = "", loyaltyMember = null,
   loyaltyAppliedAmount = 0, rewardsEarned = 0, giftCardNumber = null,
-  rewardsConfirmedOnPinpad = false, selfCheckout = false,
+  rewardsConfirmedOnPinpad = false, selfCheckout = false, timing = null,
 }) {
   await base44.entities.Transaction.create({
     transaction_id: txId,
@@ -103,6 +104,10 @@ export async function commitSaleTransaction({
     // its lane moves when the lane is moved to another store, and belongs to no store
     // once the lane is removed. A lane with no store saves nothing here.
     ...(storeId ? { store_id: storeId } : {}),
+    // The lane's own date and the units rung, on every sale. A cashiered lane also
+    // sends how long the sale took; a self-checkout lane does not time its sales.
+    ...saleFacts(cart),
+    ...(timing || {}),
   });
   await decrementStock(cart, products, txId);
   try { await recordSerializedSales({ items: cart, transactionId: txId, operator, storeId }); } catch {}

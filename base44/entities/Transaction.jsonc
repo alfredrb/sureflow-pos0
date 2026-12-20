@@ -289,6 +289,27 @@
     "store_id": {
       "type": "string",
       "description": "Store number this sale belongs to (copied from the register at sale time)"
+    },
+    "business_date": {
+      "type": "string",
+      "format": "date",
+      "description": "The lane's own calendar date (YYYY-MM-DD) when the sale was completed, written by the lane. The server totals by day in UTC only, which puts an evening sale on the next day, so reports that chart by day or cover a month use this date. Blank on sales rung before the field existed, on sales saved offline, and on returns, exchanges and service desk records."
+    },
+    "item_count": {
+      "type": "number",
+      "description": "Units rung on the sale: the quantities of its lines added up, so an item keyed with a quantity of 3 counts as 3. Stored so reports can total scans without reading every sale's lines."
+    },
+    "checkout_seconds": {
+      "type": "number",
+      "description": "Seconds from the first item going on the order to the sale being completed. Written by cashiered lanes on the standard and the beta register. Blank on self-checkout sales, sales saved offline and sales rung before timing was recorded. A report that needs timing reads only sales where this is above 0."
+    },
+    "tender_seconds": {
+      "type": "number",
+      "description": "Seconds from the payment screen being opened (the last time, when it was opened more than once) to the sale being completed. It is part of checkout_seconds; the rest is the time spent scanning."
+    },
+    "wait_seconds": {
+      "type": "number",
+      "description": "Seconds the lane stood free before this sale: from the associate opening the register screen, or from their previous sale being completed, to this sale's first item. Added to checkout_seconds across an associate's sales it gives their time on the register, which therefore runs from opening the register to their last sale. A wait that crosses midnight is saved as 0."
     }
   },
   "required": [

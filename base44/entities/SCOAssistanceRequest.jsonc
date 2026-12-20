@@ -70,6 +70,10 @@
     "resolved_at": {
       "type": "string",
       "format": "date-time"
+    },
+    "response_seconds": {
+      "type": "number",
+      "description": "Seconds the lane stood locked: from the request being raised to it being approved, released or withdrawn. Written when the request is resolved, never below 1, so reports can total and average it on the server. Blank while the request is still pending."
     }
   },
   "required": [
