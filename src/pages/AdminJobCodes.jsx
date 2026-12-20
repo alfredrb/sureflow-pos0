@@ -45,8 +45,9 @@ export default function AdminJobCodes() {
       if (!applied || applied.failed) {
         // The code itself is saved: the list shows it, and the form stays open on the saved
         // values, so saving again records only what the retry does.
-        setDialog({ open: true, editing: { ...editing, ...payload } });
-        await load();
+        const saved = { ...editing, ...payload };
+        setDialog({ open: true, editing: saved });
+        setJobCodes((list) => list.map((j) => (j.id === saved.id ? saved : j)));
         throw new Error(`The job code was saved, but ${applied ? `${applied.failed} login account(s)` : "the operators holding it"} could not be updated. Save again to retry.`);
       }
       toast({ title: "Job code updated", description: applied.operators ? `${applied.operators} operator(s) holding ${payload.code} were updated.` : payload.code });
