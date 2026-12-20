@@ -4,12 +4,12 @@ import { base44 } from "@/api/data";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
 import { useStoreScope } from "@/components/admin/StoreScopeProvider";
-import { GRANT_FIELDS, applyJobCodeToHolders } from "@/lib/jobCodes";
+import { applyJobCodeToHolders } from "@/lib/jobCodes";
 import { logAuditEvent, diffChanges } from "@/lib/auditLogger";
 import JobCodeTable from "@/components/jobcodes/JobCodeTable";
 import JobCodeFormDialog from "@/components/jobcodes/JobCodeFormDialog";
 
-const AUDIT_FIELDS = ["code", "title", "department", ...GRANT_FIELDS, "active"];
+const AUDIT_FIELDS = ["code", "title", "department", "pos_role", "admin_role", "pos_access", "active"];
 
 // Job codes decide what access a hire gets, so only HQ defines them.
 export default function AdminJobCodes() {
@@ -27,16 +27,17 @@ export default function AdminJobCodes() {
     const payload = { ...form, code: form.code.trim().toUpperCase(), title: form.title.trim() };
     if (editing) {
       await base44.entities.JobCode.update(editing.id, payload);
-      const changes = diffChanges(editing, payload, AUDIT_FIELDS);
-      // A change to what the code gives is passed on to everyone holding it.
-      const holders = changes.some((c) => GRANT_FIELDS.includes(c.field)) ? await applyJobCodeToHolders(payload) : 0;
+      // Everyone holding the code is brought in line with it on every save, so saving
+      // again finishes anything an earlier save could not.
+      const applied = await applyJobCodeToHolders(payload.code);
       logAuditEvent({
         action: `Updated Job Code ${payload.code}`,
         category: "permissions",
-        description: `Job code ${payload.code} (${payload.title}) updated.${holders ? ` ${holders} operator(s) holding it were given the new access.` : ""}`,
-        page: "/admin/job-codes", store_id: "", changes,
+        description: `Job code ${payload.code} (${payload.title}) updated. Operators holding it: ${applied.holders}. Operators changed to match it: ${applied.operators}. Login accounts refreshed: ${applied.accounts}.${applied.failed ? ` Login accounts that could not be refreshed: ${applied.failed}.` : ""}`,
+        page: "/admin/job-codes", store_id: "", changes: diffChanges(editing, payload, AUDIT_FIELDS),
       });
-      toast({ title: "Job code updated", description: holders ? `${holders} operator(s) holding ${payload.code} were updated.` : payload.code });
+      if (applied.failed) throw new Error(`The job code was saved, but ${applied.failed} login account(s) could not be updated. Save again to retry.`);
+      toast({ title: "Job code updated", description: applied.operators ? `${applied.operators} operator(s) holding ${payload.code} were updated.` : payload.code });
     } else {
       if (jobCodes.some((j) => j.code === payload.code)) throw new Error(`Job code ${payload.code} already exists.`);
       await base44.entities.JobCode.create(payload);
@@ -87,9 +88,9 @@ export default function AdminJobCodes() {
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-xl font-bold text-foreground sm:text-2xl">Job Codes</h1>
-          <p className="mt-1 text-sm text-muted-foreground">A person hired into a job code gets its register role and admin access.</p>
+          <p className="mt-1 text-sm text-muted-foreground">A person hired into a job code gets its POS role and admin role.</p>
         </div>
-        <Button onClick={() => setDialog({ open: true, editing: null })} className="w-full sm:w-auto"><Plus /> Add Job Code</Button>
+        <Button onClick={() => setDialog({ open: true, editing: null })} className="w-full bg-brand text-brand-foreground hover:bg-brand/90 sm:w-auto"><Plus /> Add Job Code</Button>
       </div>
 
       {!jobCodes ? (

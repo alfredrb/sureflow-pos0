@@ -60,7 +60,7 @@ export default function JobCodeFormDialog({ open, jobCode, onClose, onSave }) {
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className={LABEL}>Register Role</label>
+              <label className={LABEL}>POS Role</label>
               <Select value={form.pos_role} onValueChange={(v) => setForm((f) => ({ ...f, pos_role: v, pos_access: v !== "loss_prevention" }))}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -69,7 +69,7 @@ export default function JobCodeFormDialog({ open, jobCode, onClose, onSave }) {
               </Select>
             </div>
             <div>
-              <label className={LABEL}>Admin Access</label>
+              <label className={LABEL}>Admin Role</label>
               <Select value={form.admin_role} onValueChange={(v) => set("admin_role", v)}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -83,8 +83,8 @@ export default function JobCodeFormDialog({ open, jobCode, onClose, onSave }) {
           )}
           <div className={ROW}>
             <div>
-              <p className="text-sm font-medium text-foreground">Register sign-on</p>
-              <p className="text-xs text-muted-foreground">Holders can sign on at a register and approve overrides.</p>
+              <p className="text-sm font-medium text-foreground">POS Access</p>
+              <p className="text-xs text-muted-foreground">Holders can log into the POS and approve overrides.</p>
             </div>
             <Switch checked={form.pos_access} onCheckedChange={(v) => set("pos_access", v)} />
           </div>
@@ -96,12 +96,12 @@ export default function JobCodeFormDialog({ open, jobCode, onClose, onSave }) {
             <Switch checked={form.active} onCheckedChange={(v) => set("active", v)} />
           </div>
           {jobCode && (
-            <p className="text-xs text-muted-foreground">Changing the register role, admin access or register sign-on updates every operator holding this job code.</p>
+            <p className="text-xs text-muted-foreground">Changing the POS role, admin role or POS access updates every operator holding this job code.</p>
           )}
           {error && <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
           <div className="flex gap-2">
             <Button variant="outline" onClick={onClose} className="flex-1" disabled={saving}>Cancel</Button>
-            <Button onClick={submit} className="flex-1" disabled={saving}>{saving ? "Saving..." : jobCode ? "Update Job Code" : "Create Job Code"}</Button>
+            <Button onClick={submit} className="flex-1 bg-brand text-brand-foreground hover:bg-brand/90" disabled={saving}>{saving ? "Saving..." : jobCode ? "Update Job Code" : "Create Job Code"}</Button>
           </div>
         </div>
       </DialogContent>

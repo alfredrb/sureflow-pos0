@@ -169,7 +169,7 @@ export default function AdminOperators() {
   const ROLE_ORDER = { manager: 0, csm: 1, loss_prevention: 2, cashier: 3, vendor: 4, technician: 5 };
   const visibleOperators = scopeOperatorList(currentAccess, operators);
   const filtered = visibleOperators
-    .filter(o => !search || o.full_name.toLowerCase().includes(search.toLowerCase()) || o.operator_id.includes(search))
+    .filter(o => !search || o.full_name.toLowerCase().includes(search.toLowerCase()) || o.operator_id.includes(search) || (o.job_code || "").toLowerCase().includes(search.toLowerCase()))
     .sort((a, b) => (ROLE_ORDER[a.role] ?? 99) - (ROLE_ORDER[b.role] ?? 99));
 
   const roleBadge = { manager: "bg-red-100 text-red-700", csm: "bg-amber-100 text-amber-700", cashier: "bg-blue-100 text-blue-700", technician: "bg-slate-200 text-slate-700", loss_prevention: "bg-purple-100 text-purple-700", vendor: "bg-teal-100 text-teal-700" };
@@ -215,7 +215,7 @@ export default function AdminOperators() {
               <div className="flex items-center justify-between md:block">
                 <div>
                   <p className="text-sm font-medium text-gray-900">{op.full_name}</p>
-                  <p className="text-xs text-gray-400">ID: {op.operator_id}</p>
+                  <p className="text-xs text-gray-400">ID: {op.operator_id}{op.job_code ? ` · ${op.job_code}` : ""}</p>
                 </div>
                 {listAccess.canEdit && (
                   <div className="md:hidden flex gap-1">

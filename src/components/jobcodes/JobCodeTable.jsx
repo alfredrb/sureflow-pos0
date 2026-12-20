@@ -11,9 +11,9 @@ export default function JobCodeTable({ jobCodes, onEdit, onDelete }) {
     { key: "code", label: "Job code", align: "left", strong: true, cell: (j) => <span className="font-mono">{j.code}</span> },
     { key: "title", label: "Title", align: "left", cell: (j) => j.title },
     { key: "department", label: "Department", align: "left", cell: (j) => j.department || "—" },
-    { key: "pos", label: "Register role", align: "left", cell: (j) => POS_ROLE_LABELS[j.pos_role] || j.pos_role },
-    { key: "admin", label: "Admin access", align: "left", cell: (j) => ADMIN_ROLE_LABELS[j.admin_role] || j.admin_role },
-    { key: "signon", label: "Register sign-on", align: "left", cell: (j) => (j.pos_access === false ? "No" : "Yes") },
+    { key: "pos", label: "POS role", align: "left", cell: (j) => POS_ROLE_LABELS[j.pos_role] || j.pos_role },
+    { key: "admin", label: "Admin role", align: "left", cell: (j) => ADMIN_ROLE_LABELS[j.admin_role] || j.admin_role },
+    { key: "signon", label: "POS access", align: "left", cell: (j) => (j.pos_access === false ? "No" : "Yes") },
     { key: "status", label: "Status", align: "left", cell: (j) => (j.active === false ? "Inactive" : "Active") },
     {
       key: "actions", label: "", cell: (j) => (
@@ -28,7 +28,7 @@ export default function JobCodeTable({ jobCodes, onEdit, onDelete }) {
   return (
     <MetricTable
       title="Job codes"
-      caption="The register role and admin access each job gives the person hired into it."
+      caption="The POS role and admin role each job gives the person hired into it."
       columns={columns}
       rows={jobCodes}
       rowKey={(j) => j.id}

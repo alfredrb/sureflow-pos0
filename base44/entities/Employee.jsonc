@@ -35,10 +35,6 @@
       "type": "string",
       "description": "Job title / position."
     },
-    "job_code": {
-      "type": "string",
-      "description": "Job code the employee was hired into (JobCode.code). Blank when they were hired without one."
-    },
     "department": {
       "type": "string"
     },

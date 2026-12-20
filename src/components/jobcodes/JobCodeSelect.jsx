@@ -31,10 +31,10 @@ export default function JobCodeSelect({ value, onPick, access }) {
       </Select>
       <p className="mt-1 text-xs text-muted-foreground">
         {picked
-          ? `Register role ${POS_ROLE_LABELS[picked.pos_role]}, admin access ${ADMIN_ROLE_LABELS[picked.admin_role]}.`
+          ? `POS role ${POS_ROLE_LABELS[picked.pos_role]}, admin role ${ADMIN_ROLE_LABELS[picked.admin_role]}.`
           : value
             ? `Roles were set by job code ${value}.`
-            : "A job code sets the register role and admin access for the job."}
+            : "A job code sets the POS role and admin role for the job."}
       </p>
     </div>
   );

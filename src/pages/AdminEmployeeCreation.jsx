@@ -138,7 +138,6 @@ export default function AdminEmployeeCreation() {
       await base44.entities.Employee.create({
         ...emp,
         hire_date: emp.hire_date || null,
-        ...(jobCode ? { job_code: jobCode.code } : {}),
         operator_id: operatorId
       });
       toast({ title: "Employee & Operator created", description: `${emp.full_name} — Operator ${operatorId} (${op.role})` });
@@ -148,7 +147,7 @@ export default function AdminEmployeeCreation() {
         logAuditEvent({
           action: `Hired ${emp.full_name} Under Job Code ${jobCode.code}`,
           category: "permissions",
-          description: `Operator ${operatorId} (${emp.full_name}) created from job code ${jobCode.code} (${jobCode.title}): register role ${POS_ROLE_LABELS[jobCode.pos_role]}, admin access ${ADMIN_ROLE_LABELS[jobCode.admin_role]}.`,
+          description: `Operator ${operatorId} (${emp.full_name}) created from job code ${jobCode.code} (${jobCode.title}): POS role ${POS_ROLE_LABELS[jobCode.pos_role]}, admin role ${ADMIN_ROLE_LABELS[jobCode.admin_role]}.`,
           page: "/admin/employee-creation",
           store_id: "",
           changes: [
@@ -218,6 +217,9 @@ export default function AdminEmployeeCreation() {
               <Input value={emp.address_zip} onChange={e => setEmpF("address_zip", e.target.value)} />
             </div>
           </div>
+          <div className="sm:col-span-2">
+            <JobCodeSelect value={jobCode?.code || ""} access={baseAccess} onPick={pickJobCode} />
+          </div>
           <div>
             <label className="text-sm font-medium text-gray-700 mb-1 block">Hire Date</label>
             <Input type="date" value={emp.hire_date} onChange={e => setEmpF("hire_date", e.target.value)} />
@@ -279,7 +281,7 @@ export default function AdminEmployeeCreation() {
           </div>
           <div>
             <label className="text-sm font-medium text-gray-700 mb-1 block">Role</label>
-            <Select value={op.role} onValueChange={onRoleChange}>
+            <Select value={op.role} onValueChange={onRoleChange} disabled={!!jobCode}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="cashier">Cashier</SelectItem>
@@ -294,9 +296,9 @@ export default function AdminEmployeeCreation() {
             <div className="flex items-center justify-between rounded-lg border border-gray-100 p-3 w-full">
               <div>
                 <p className="text-sm font-medium text-gray-700">POS Access</p>
-                <p className="text-xs text-gray-400">Allow login to the POS terminal.</p>
+                <p className="text-xs text-gray-400">{jobCode ? `Role and POS access are set by job code ${jobCode.code}.` : "Allow login to the POS terminal."}</p>
               </div>
-              <Switch checked={op.pos_access} onCheckedChange={v => setOp(p => ({ ...p, pos_access: v }))} />
+              <Switch checked={op.pos_access} disabled={!!jobCode} onCheckedChange={v => setOp(p => ({ ...p, pos_access: v }))} />
             </div>
           </div>
         </div>
