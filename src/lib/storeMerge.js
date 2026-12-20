@@ -92,7 +92,14 @@ async function moveGroups(groups, fromStore, toStore) {
     try {
       const rows = await base44.entities[g.entity].filter({ store_id: fromStore });
       if (!rows?.length) continue;
-      await base44.entities[g.entity].updateMany({ store_id: fromStore }, { $set: { store_id: toStore } });
+      // updateMany changes at most 500 records a call and says when more are left. Every
+      // sale now carries its store, so one store's sales run into the thousands: the
+      // call is repeated until none are left, and stops if a call moves nothing.
+      let more = fromStore !== toStore;
+      while (more) {
+        const res = await base44.entities[g.entity].updateMany({ store_id: fromStore }, { $set: { store_id: toStore } });
+        more = res?.has_more === true && res.updated > 0;
+      }
       moved.push({ ...g, count: rows.length });
     } catch {
       // An entity without a store_id field simply has nothing to move.
