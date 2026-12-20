@@ -231,7 +231,8 @@ export default function POSLogin() {
       status: "online",
       ip_address: detectedIp || reg.ip_address
     }).catch(() => {});
-    applyBetaMode(reg);
+    // Not waited for: picking a register must not hang on reading the store's beta switch.
+    applyBetaMode(reg).catch(() => {});
     setConfigLoading(false);
     setForceConfig(false);
     setShowConfig(false);
