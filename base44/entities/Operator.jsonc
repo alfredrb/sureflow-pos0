@@ -36,7 +36,7 @@
         "vendor"
       ],
       "default": "cashier",
-      "description": "POS-side role. Governs what this person can do at the register (tender keys, overrides, training-mode diagnostics) and nothing else. Admin-panel access is governed separately by admin_role, because the same person needs different permissions on the two surfaces."
+      "description": "POS-side role. Governs what this person can do at the register (tender keys, overrides, training-mode diagnostics) and nothing else. Admin-panel access is governed separately by admin_role, because the same person needs different permissions on the two surfaces. vendor = an outside supplier kept on file against a Company ID. A vendor never signs in: the server refuses their Operator ID and PIN at every prompt (register, admin panel, training area, time clock, overrides), whatever status and pos_access say."
     },
     "admin_role": {
       "type": "string",
@@ -49,7 +49,7 @@
         "technician",
         "vendor"
       ],
-      "description": "Admin-panel role, deliberately separate from the POS role. none = no admin panel at all. hq_admin = every store, full metrics and fleet hardware ops, but NOT Remote Workstation (taking over a live lane is a store-floor action). store_manager = their own store, everything. csm = their store, operational pages only, Remote Workstation limited to override tools. lp = Asset Protection / Loss Prevention: their store's LP workbench and the views feeding it, no config, no hardware, no lane takeover. technician = hardware, diagnostics and docs across their serviced stores, no people and no money. vendor = their own product line across every store that carries it. Blank = derived from the POS role so existing operators keep working."
+      "description": "Admin-panel role, deliberately separate from the POS role. none = no admin panel at all. hq_admin = every store, full metrics and fleet hardware ops, but NOT Remote Workstation (taking over a live lane is a store-floor action). store_manager = their own store, everything. csm = their store, operational pages only, Remote Workstation limited to override tools. lp = Asset Protection / Loss Prevention: their store's LP workbench and the views feeding it, no config, no hardware, no lane takeover. technician = hardware, diagnostics and docs across their serviced stores, no people and no money. vendor = an outside supplier: it opens nothing, and an operator holding it is refused at every sign-in exactly like one with the vendor POS role. Blank = derived from the POS role so existing operators keep working."
     },
     "job_code": {
       "type": "string",
@@ -90,11 +90,11 @@
     "pos_access": {
       "type": "boolean",
       "default": true,
-      "description": "If false, this operator cannot log into the POS or approve POS overrides."
+      "description": "If false, this operator cannot log into the POS or approve POS overrides. Has no effect on a vendor, who cannot sign in either way."
     },
     "company_id": {
       "type": "string",
-      "description": "For vendor role: the Company ID this operator represents. Used to scope inventory and sales insights to only items tagged with this Company ID."
+      "description": "For vendor role: the Company ID this operator represents, matching vendor_company_id on that company's products. A record only: vendors do not sign in."
     }
   },
   "required": [

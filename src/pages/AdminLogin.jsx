@@ -88,7 +88,7 @@ export default function AdminLogin() {
           {loading ? "Signing in..." : "Sign In"}
         </Button>
 
-        <p className="text-blue-300/30 text-center text-xs">HQ Admins, Store Managers, CSMs, Technicians, Asset Protection &amp; Vendors • PIN-protected access</p>
+        <p className="text-blue-300/30 text-center text-xs">HQ Admins, Store Managers, CSMs, Technicians &amp; Asset Protection • PIN-protected access</p>
       </form>
 
     </div>

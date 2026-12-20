@@ -25,14 +25,16 @@ export async function checkOperatorPin(base44, { operator_id, pin, roles, requir
 
   const query = id ? { operator_id: id, pin: p } : { pin: p, role: { $in: roleList } };
   const found = await base44.asServiceRole.entities.Operator.filter(query);
-  // Vendors are outside parties and sign in nowhere: a vendor's ID and PIN are refused at
-  // every prompt, whatever their status or POS access says. A PIN-only prompt passes over
-  // them, so an associate who shares a vendor's PIN is still found.
-  const ops = id ? found : found.filter((o) => o.role !== "vendor");
+  // Vendors are outside parties and sign in nowhere: an operator with the Vendor POS role
+  // or the Vendor admin role is refused at every prompt, whatever their status or POS
+  // access says. A PIN-only prompt passes over them, so an associate who shares a
+  // vendor's PIN is still found.
+  const isVendor = (o) => o.role === "vendor" || o.admin_role === "vendor";
+  const ops = id ? found : found.filter((o) => !isVendor(o));
   const op = id ? ops[0] : ops.find((o) => o.status === "active") || ops[0];
   const denied = roleList ? `Invalid credentials — ${roleLabel(roleList)} required` : "Invalid Operator ID or PIN";
   if (!op) return { ok: false, error: denied };
-  if (op.role === "vendor") return { ok: false, error: "Vendor operators cannot sign in" };
+  if (isVendor(op)) return { ok: false, error: "Vendor operators cannot sign in" };
   if (require_active && op.status !== "active") return { ok: false, error: "This operator is not active" };
   if (roleList && !roleList.includes(op.role)) return { ok: false, error: denied };
   if (!ignorePosAccess && op.pos_access === false) return { ok: false, error: "This operator's POS access is disabled" };

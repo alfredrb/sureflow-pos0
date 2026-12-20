@@ -52,7 +52,6 @@ import AdminStoreSettings from '@/pages/AdminStoreSettings';
 import AdminLossPrevention from '@/pages/AdminLossPrevention';
 import AdminVendorInsights from '@/pages/AdminVendorInsights';
 import AdminVendorCompanies from '@/pages/AdminVendorCompanies';
-import VendorDashboard from '@/pages/VendorDashboard';
 import AdminHardwareStatus from '@/pages/AdminHardwareStatus';
 import AdminPermissions from '@/pages/AdminPermissions';
 import AdminDataViewer from '@/pages/AdminDataViewer';
@@ -127,7 +126,6 @@ const AuthenticatedApp = () => {
         <Route path="/customer-display" element={<CustomerDisplay />} />
         {/* Customer-operated self-checkout lane — card + gift card only, attendant-supervised */}
         <Route path="/sco" element={<SCOLane />} />
-        <Route path="/vendor-dashboard" element={<VendorDashboard />} />
         <Route path="/training-center" element={<EmployeeTrainingCenter />} />
         {/* Associate training area: its own Operator ID + PIN sign-in, separate from the register */}
         <Route path="/training" element={<TrainingPortal />} />

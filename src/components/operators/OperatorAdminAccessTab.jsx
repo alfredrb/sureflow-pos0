@@ -57,6 +57,7 @@ export default function OperatorAdminAccessTab({ form, setForm, stores, readOnly
         <p className="mt-1 text-xs text-gray-400">
           Currently resolves to <span className="font-medium text-gray-600">{ADMIN_ROLE_LABELS[effective]}</span>.
           {effective === "hq_admin" && " HQ Admins see every store but cannot take over a live lane."}
+          {effective === "vendor" && " Vendors cannot sign in to the admin panel."}
           {form.job_code && ` Set by job code ${form.job_code}.`}
         </p>
       </div>
