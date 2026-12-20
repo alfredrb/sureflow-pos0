@@ -12,7 +12,7 @@ const LABEL = "mb-1 block text-sm font-medium text-foreground";
 const ROW = "flex items-center justify-between rounded-lg border border-border p-3";
 
 // Creating and editing a job code. The code is locked once it exists, because operators
-// and employees carry it.
+// carry it.
 export default function JobCodeFormDialog({ open, jobCode, onClose, onSave }) {
   const [form, setForm] = useState(EMPTY);
   const [saving, setSaving] = useState(false);

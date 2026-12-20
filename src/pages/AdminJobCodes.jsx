@@ -35,18 +35,20 @@ export default function AdminJobCodes() {
       // Everyone holding the code is brought in line with it on every save, so saving
       // again finishes anything an earlier save could not. The change to the job code is
       // logged whether or not that step went through.
-      let applied = null;
-      try {
-        applied = await applyJobCodeToHolders(payload.code);
-      } finally {
-        logAuditEvent({
-          action: `Updated Job Code ${payload.code}`,
-          category: "permissions",
-          description: `Job code ${payload.code} (${payload.title}) updated. ${holdersNote(applied)}`,
-          page: "/admin/job-codes", store_id: "", changes: diffChanges(editing, payload, AUDIT_FIELDS),
-        });
+      const applied = await applyJobCodeToHolders(payload.code).catch(() => null);
+      logAuditEvent({
+        action: `Updated Job Code ${payload.code}`,
+        category: "permissions",
+        description: `Job code ${payload.code} (${payload.title}) updated. ${holdersNote(applied)}`,
+        page: "/admin/job-codes", store_id: "", changes: diffChanges(editing, payload, AUDIT_FIELDS),
+      });
+      if (!applied || applied.failed) {
+        // The code itself is saved: the list shows it, and the form stays open on the saved
+        // values, so saving again records only what the retry does.
+        setDialog({ open: true, editing: { ...editing, ...payload } });
+        await load();
+        throw new Error(`The job code was saved, but ${applied ? `${applied.failed} login account(s)` : "the operators holding it"} could not be updated. Save again to retry.`);
       }
-      if (applied.failed) throw new Error(`The job code was saved, but ${applied.failed} login account(s) could not be updated. Save again to retry.`);
       toast({ title: "Job code updated", description: applied.operators ? `${applied.operators} operator(s) holding ${payload.code} were updated.` : payload.code });
     } else {
       if (jobCodes.some((j) => j.code === payload.code)) throw new Error(`Job code ${payload.code} already exists.`);
