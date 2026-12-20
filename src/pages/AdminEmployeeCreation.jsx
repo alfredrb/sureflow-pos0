@@ -33,7 +33,7 @@ export default function AdminEmployeeCreation() {
   const [showPin, setShowPin] = useState(false);
   const { toast } = useToast();
   const navigate = useNavigate();
-  // The job code the person is hired into. It sets their register role and admin access.
+  // The job code the person is hired into. It sets their POS role and admin role.
   const [jobCode, setJobCode] = useState(null);
   const { baseAccess } = useStoreScope();
 
@@ -143,11 +143,11 @@ export default function AdminEmployeeCreation() {
       toast({ title: "Employee & Operator created", description: `${emp.full_name} — Operator ${operatorId} (${op.role})` });
       if (jobCode) {
         // The access came from the job code: copy it onto the login account and record it.
-        await mirrorAdminScopeToUser({ operator_id: operatorId, email: emp.email }).catch(() => null);
+        const mirror = await mirrorAdminScopeToUser({ operator_id: operatorId, email: emp.email }).catch(() => ({ mirrored: false }));
         logAuditEvent({
           action: `Hired ${emp.full_name} Under Job Code ${jobCode.code}`,
           category: "permissions",
-          description: `Operator ${operatorId} (${emp.full_name}) created from job code ${jobCode.code} (${jobCode.title}): POS role ${POS_ROLE_LABELS[jobCode.pos_role]}, admin role ${ADMIN_ROLE_LABELS[jobCode.admin_role]}.`,
+          description: `Operator ${operatorId} (${emp.full_name}) created from job code ${jobCode.code} (${jobCode.title}): POS role ${POS_ROLE_LABELS[jobCode.pos_role]}, admin role ${ADMIN_ROLE_LABELS[jobCode.admin_role]}. ${mirror.mirrored ? "Their login account was given the same access." : "No login account was updated with it."}`,
           page: "/admin/employee-creation",
           store_id: "",
           changes: [

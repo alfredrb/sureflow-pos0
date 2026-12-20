@@ -11,6 +11,11 @@ import JobCodeFormDialog from "@/components/jobcodes/JobCodeFormDialog";
 
 const AUDIT_FIELDS = ["code", "title", "department", "pos_role", "admin_role", "pos_access", "active"];
 
+// What saving a job code did to the operators holding it, for the audit trail.
+const holdersNote = (applied) => (applied
+  ? `Operators holding it: ${applied.holders}. Operators changed to match it: ${applied.operators}. Login accounts refreshed: ${applied.accounts}.${applied.failed ? ` Login accounts that could not be refreshed: ${applied.failed}.` : ""}`
+  : "The operators holding it could not be brought in line with it. Saving the job code again retries.");
+
 // Job codes decide what access a hire gets, so only HQ defines them.
 export default function AdminJobCodes() {
   const { baseAccess } = useStoreScope();
@@ -28,14 +33,19 @@ export default function AdminJobCodes() {
     if (editing) {
       await base44.entities.JobCode.update(editing.id, payload);
       // Everyone holding the code is brought in line with it on every save, so saving
-      // again finishes anything an earlier save could not.
-      const applied = await applyJobCodeToHolders(payload.code);
-      logAuditEvent({
-        action: `Updated Job Code ${payload.code}`,
-        category: "permissions",
-        description: `Job code ${payload.code} (${payload.title}) updated. Operators holding it: ${applied.holders}. Operators changed to match it: ${applied.operators}. Login accounts refreshed: ${applied.accounts}.${applied.failed ? ` Login accounts that could not be refreshed: ${applied.failed}.` : ""}`,
-        page: "/admin/job-codes", store_id: "", changes: diffChanges(editing, payload, AUDIT_FIELDS),
-      });
+      // again finishes anything an earlier save could not. The change to the job code is
+      // logged whether or not that step went through.
+      let applied = null;
+      try {
+        applied = await applyJobCodeToHolders(payload.code);
+      } finally {
+        logAuditEvent({
+          action: `Updated Job Code ${payload.code}`,
+          category: "permissions",
+          description: `Job code ${payload.code} (${payload.title}) updated. ${holdersNote(applied)}`,
+          page: "/admin/job-codes", store_id: "", changes: diffChanges(editing, payload, AUDIT_FIELDS),
+        });
+      }
       if (applied.failed) throw new Error(`The job code was saved, but ${applied.failed} login account(s) could not be updated. Save again to retry.`);
       toast({ title: "Job code updated", description: applied.operators ? `${applied.operators} operator(s) holding ${payload.code} were updated.` : payload.code });
     } else {

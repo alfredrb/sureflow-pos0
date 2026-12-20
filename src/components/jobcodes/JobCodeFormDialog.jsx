@@ -88,6 +88,9 @@ export default function JobCodeFormDialog({ open, jobCode, onClose, onSave }) {
             </div>
             <Switch checked={form.pos_access} onCheckedChange={(v) => set("pos_access", v)} />
           </div>
+          {!form.pos_access && form.admin_role !== "none" && (
+            <p className="text-xs text-warning">Admin panel sign-in also needs POS access, so holders of this job code would be refused there too.</p>
+          )}
           <div className={ROW}>
             <div>
               <p className="text-sm font-medium text-foreground">Active</p>
