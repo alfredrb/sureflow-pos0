@@ -1,4 +1,4 @@
-import { Users, Receipt, Keyboard, BarChart3, Package, Monitor, Network, Settings, ClipboardList, MonitorSpeaker, Percent, Calendar, DollarSign, AlertTriangle, Clock, CreditCard, ShieldCheck, GraduationCap, Siren, Wrench, Settings as SettingsIcon, ShieldAlert, HardDrive, ShoppingCart, Lock, FileJson, Activity, Award, Store, Building2, UserPlus, UserCog, ScrollText, Megaphone, ClipboardCheck, PackageX, TrendingDown, Scale, MessageSquare, Hash, BookOpen, Banknote, Headphones, GitBranch, MonitorPlay, FlaskConical, Timer, Gauge } from "lucide-react";
+import { Users, Receipt, Keyboard, BarChart3, Package, Monitor, Network, Settings, ClipboardList, MonitorSpeaker, Percent, Calendar, DollarSign, AlertTriangle, Clock, CreditCard, ShieldCheck, GraduationCap, Siren, Wrench, Settings as SettingsIcon, ShieldAlert, HardDrive, ShoppingCart, Lock, FileJson, Activity, Award, Store, Building2, UserPlus, UserCog, ScrollText, Megaphone, ClipboardCheck, PackageX, TrendingDown, Scale, MessageSquare, Hash, BookOpen, Banknote, Headphones, GitBranch, MonitorPlay, FlaskConical, Timer, Gauge, Briefcase } from "lucide-react";
 
 export const adminNavGroups = [
   {
@@ -27,6 +27,7 @@ export const adminNavGroups = [
     label: "Workforce", icon: Users, items: [
       { label: "Operators", path: "/admin/operators", icon: Users },
       { label: "New Employee", path: "/admin/employee-creation", icon: UserPlus },
+      { label: "Job Codes", path: "/admin/job-codes", icon: Briefcase },
       { label: "Employee Manager", path: "/admin/employee-manager", icon: UserCog },
       { label: "Shift Scheduling", path: "/admin/shift-scheduling", icon: Clock },
       { label: "Staff Report", path: "/admin/staff-report", icon: BarChart3 },

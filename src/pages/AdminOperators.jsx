@@ -16,12 +16,14 @@ import { useStoreScope } from "@/components/admin/StoreScopeProvider";
 import { scopeOperatorList } from "@/lib/peopleScope";
 import { logAuditEvent, diffChanges } from "@/lib/auditLogger";
 import { mirrorAdminScopeToUser } from "@/lib/adminScopeMirror";
+import JobCodeSelect from "@/components/jobcodes/JobCodeSelect";
+import { jobCodeGrant } from "@/lib/jobCodes";
 
-const EMPTY_FORM = { operator_id: "", full_name: "", pin: "", role: "cashier", status: "active", email: "", pos_access: true, company_id: "", admin_role: "", home_store_id: "", serviced_store_ids: [] };
+const EMPTY_FORM = { operator_id: "", full_name: "", pin: "", role: "cashier", status: "active", email: "", pos_access: true, company_id: "", admin_role: "", home_store_id: "", serviced_store_ids: [], job_code: "" };
 const ADMIN_ACCESS_FIELDS = ["admin_role", "home_store_id", "serviced_store_ids"];
 // The PIN is deliberately excluded: an audit entry records that a credential changed,
 // never the credential itself.
-const OPERATOR_FIELDS = ["operator_id", "full_name", "role", "status", "email", "pos_access", "company_id"];
+const OPERATOR_FIELDS = ["operator_id", "full_name", "role", "status", "email", "pos_access", "company_id", "job_code"];
 
 export default function AdminOperators() {
   const [operators, setOperators] = useState([]);
@@ -69,6 +71,7 @@ export default function AdminOperators() {
       operator_id: op.operator_id, full_name: op.full_name, pin: op.pin, role: op.role, status: op.status,
       email: op.email || "", pos_access: op.pos_access !== false, company_id: op.company_id || "",
       admin_role: op.admin_role || "", home_store_id: op.home_store_id || "", serviced_store_ids: op.serviced_store_ids || [],
+      job_code: op.job_code || "",
     });
     setDialogOpen(true);
   };
@@ -103,7 +106,12 @@ export default function AdminOperators() {
   const save = async () => {
     try {
       // Non-HQ admins may view the tab but never write its fields.
-      const payload = canEditAdminAccess ? form : (() => { const p = { ...form }; ADMIN_ACCESS_FIELDS.forEach(f => delete p[f]); return p; })();
+      // A job code picked in this edit carries its own admin role, which HQ defined, so
+      // that one field is kept; the store fields stay HQ's to set.
+      const codeChanged = !!form.job_code && form.job_code !== (editing?.job_code || "");
+      const locked = canEditAdminAccess ? [] : codeChanged ? ["home_store_id", "serviced_store_ids"] : ADMIN_ACCESS_FIELDS;
+      const payload = { ...form };
+      locked.forEach((f) => delete payload[f]);
       // A store manager can only create people into their own store.
       if (!editing && ownStore) payload.store_id = ownStore;
       if (editing) {
@@ -118,7 +126,7 @@ export default function AdminOperators() {
           store_id: editing.store_id || "",
           changes,
         });
-        if (canEditAdminAccess) await logAdminAccessChange(editing, form);
+        if (canEditAdminAccess || codeChanged) await logAdminAccessChange(editing, { ...editing, ...payload });
         toast({ title: "Operator updated" });
       } else {
         await base44.entities.Operator.create(payload);
@@ -130,7 +138,7 @@ export default function AdminOperators() {
           store_id: payload.store_id || "",
           changes: diffChanges({}, payload, OPERATOR_FIELDS),
         });
-        if (canEditAdminAccess) await logAdminAccessChange({}, form);
+        if (canEditAdminAccess || codeChanged) await logAdminAccessChange({}, payload);
         toast({ title: "Operator created" });
       }
       setDialogOpen(false);
@@ -246,6 +254,11 @@ export default function AdminOperators() {
               <TabsTrigger value="admin">Admin Access</TabsTrigger>
             </TabsList>
             <TabsContent value="operator" className="space-y-4">
+            <JobCodeSelect
+              value={form.job_code}
+              access={currentAccess}
+              onPick={(code) => setForm({ ...form, ...(code ? jobCodeGrant(code) : { job_code: "" }) })}
+            />
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="text-sm font-medium text-gray-700 mb-1 block">Operator ID</label>
@@ -272,7 +285,7 @@ export default function AdminOperators() {
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="text-sm font-medium text-gray-700 mb-1 block">Role</label>
-                <Select value={form.role} onValueChange={v => setForm({ ...form, role: v, pos_access: (v === "loss_prevention" || v === "vendor") ? false : true })}>
+                <Select value={form.role} disabled={!!form.job_code} onValueChange={v => setForm({ ...form, role: v, pos_access: (v === "loss_prevention" || v === "vendor") ? false : true })}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="cashier">Cashier</SelectItem>
@@ -300,7 +313,7 @@ export default function AdminOperators() {
                 <p className="text-sm font-medium text-gray-700">POS Access</p>
                 <p className="text-xs text-gray-400">Allow this operator to log into the POS and approve overrides.</p>
               </div>
-              <Switch checked={form.pos_access} onCheckedChange={v => setForm({ ...form, pos_access: v })} />
+              <Switch checked={form.pos_access} disabled={!!form.job_code} onCheckedChange={v => setForm({ ...form, pos_access: v })} />
             </div>
             {form.role === "vendor" && (
               <div>

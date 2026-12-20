@@ -8,6 +8,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/components/ui/use-toast";
 import { ROLE_GUIDES, getRoleGuideHtml } from "@/lib/roleTrainingGuides";
+import JobCodeSelect from "@/components/jobcodes/JobCodeSelect";
+import { jobCodeGrant, POS_ROLE_LABELS } from "@/lib/jobCodes";
+import { ADMIN_ROLE_LABELS } from "@/lib/adminAccess";
+import { useStoreScope } from "@/components/admin/StoreScopeProvider";
+import { mirrorAdminScopeToUser } from "@/lib/adminScopeMirror";
+import { logAuditEvent } from "@/lib/auditLogger";
 
 const emptyEmp = { employee_id: "", full_name: "", email: "", phone: "", address_street: "", address_city: "", address_state: "", address_zip: "", hire_date: "", position: "", department: "", status: "active", emergency_contact_name: "", emergency_contact_phone: "", notes: "" };
 const emptyOp = { operator_id: "", pin: "", role: "cashier", pos_access: true, company_id: "" };
@@ -27,6 +33,9 @@ export default function AdminEmployeeCreation() {
   const [showPin, setShowPin] = useState(false);
   const { toast } = useToast();
   const navigate = useNavigate();
+  // The job code the person is hired into. It sets their register role and admin access.
+  const [jobCode, setJobCode] = useState(null);
+  const { baseAccess } = useStoreScope();
 
   const printOnboarding = (empData, opData, operatorId) => {
     const roleLabel = ROLE_GUIDES[opData.role]?.label || opData.role;
@@ -97,6 +106,12 @@ export default function AdminEmployeeCreation() {
     setOp(p => ({ ...p, role: v, pos_access: v === "loss_prevention" ? false : true, operator_id: genOperatorIdForRole(v), pin: genPin() }));
   };
   const regenerate = () => setOp(p => ({ ...p, operator_id: genOperatorIdForRole(p.role), pin: genPin() }));
+  const pickJobCode = (code) => {
+    setJobCode(code);
+    if (!code) return;
+    setEmp(p => ({ ...p, position: code.title, department: code.department || p.department }));
+    setOp(p => ({ ...p, role: code.pos_role, pos_access: code.pos_access !== false, operator_id: genOperatorIdForRole(code.pos_role) }));
+  };
 
   const submit = async () => {
     if (!emp.employee_id.trim() || !emp.full_name.trim()) { toast({ title: "Employee ID and Full Name are required", variant: "destructive" }); return; }
@@ -117,14 +132,33 @@ export default function AdminEmployeeCreation() {
       role: op.role,
       status: emp.status,
       email: emp.email,
-      pos_access: op.pos_access
+      pos_access: op.pos_access,
+      ...(jobCode ? jobCodeGrant(jobCode) : {})
       });
       await base44.entities.Employee.create({
         ...emp,
         hire_date: emp.hire_date || null,
+        ...(jobCode ? { job_code: jobCode.code } : {}),
         operator_id: operatorId
       });
       toast({ title: "Employee & Operator created", description: `${emp.full_name} — Operator ${operatorId} (${op.role})` });
+      if (jobCode) {
+        // The access came from the job code: copy it onto the login account and record it.
+        await mirrorAdminScopeToUser({ operator_id: operatorId, email: emp.email }).catch(() => null);
+        logAuditEvent({
+          action: `Hired ${emp.full_name} Under Job Code ${jobCode.code}`,
+          category: "permissions",
+          description: `Operator ${operatorId} (${emp.full_name}) created from job code ${jobCode.code} (${jobCode.title}): register role ${POS_ROLE_LABELS[jobCode.pos_role]}, admin access ${ADMIN_ROLE_LABELS[jobCode.admin_role]}.`,
+          page: "/admin/employee-creation",
+          store_id: "",
+          changes: [
+            { field: "job_code", from: "", to: jobCode.code },
+            { field: "role", from: "", to: jobCode.pos_role },
+            { field: "admin_role", from: "", to: jobCode.admin_role },
+          ],
+        });
+      }
+      setJobCode(null);
       printOnboarding(emp, op, operatorId);
       setEmp(emptyEmp); setOp({ ...emptyOp, operator_id: genOperatorIdForRole("cashier"), pin: genPin() });
       navigate("/admin/operators");

@@ -1,0 +1,96 @@
+{
+  "name": "JobCode",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "description": "The job code itself (e.g. FE-CASH, HQ-ADMIN). Unique, and locked once created: operators and employees carry it, so renaming it would leave them holding a code that no longer exists."
+    },
+    "title": {
+      "type": "string",
+      "description": "Job title for this code. Filled in as the employee's position when they are hired into it."
+    },
+    "department": {
+      "type": "string",
+      "description": "Department for this job. Filled in on the employee when they are hired into it."
+    },
+    "pos_role": {
+      "type": "string",
+      "enum": [
+        "cashier",
+        "csm",
+        "manager",
+        "technician",
+        "loss_prevention"
+      ],
+      "enumColors": [
+        "blue",
+        "yellow",
+        "red",
+        "gray",
+        "purple"
+      ],
+      "default": "cashier",
+      "description": "Register role an operator holding this job code gets. Written to the operator's role when the code is assigned, and again for every holder when HQ changes it here."
+    },
+    "admin_role": {
+      "type": "string",
+      "enum": [
+        "none",
+        "hq_admin",
+        "store_manager",
+        "csm",
+        "lp",
+        "technician"
+      ],
+      "enumColors": [
+        "gray",
+        "red",
+        "yellow",
+        "blue",
+        "purple",
+        "green"
+      ],
+      "default": "none",
+      "description": "Admin panel access an operator holding this job code gets. none = no admin panel. Written to the operator's admin_role when the code is assigned, and again for every holder when HQ changes it here. Only HQ can hire into a code that gives hq_admin."
+    },
+    "pos_access": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether an operator holding this job code may sign on at a register and approve overrides."
+    },
+    "active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Only an active job code is offered when hiring or editing an operator. Holders of an inactive code keep it and its access."
+    }
+  },
+  "required": [
+    "code",
+    "title",
+    "pos_role",
+    "admin_role"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

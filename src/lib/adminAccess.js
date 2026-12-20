@@ -78,7 +78,8 @@ const HQ_DENIED_PAGES = ["/admin/remote-workstation"];
 // able to edit the record that decides what "their store" means.
 // The beta rollout's performance report sits with it: rolling the beta out store by
 // store is HQ's decision, and the report compares stores a store manager does not see.
-const HQ_ONLY_PAGES = ["/admin/stores", "/admin/beta-performance"];
+// Job codes decide what access a hire gets, so defining them is HQ's too.
+const HQ_ONLY_PAGES = ["/admin/stores", "/admin/beta-performance", "/admin/job-codes"];
 
 export function getAdminAccess(operator) {
   const role = resolveAdminRole(operator);

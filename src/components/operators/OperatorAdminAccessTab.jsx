@@ -45,7 +45,7 @@ export default function OperatorAdminAccessTab({ form, setForm, stores, readOnly
 
       <div>
         <label className="mb-1 block text-sm font-medium text-gray-700">Admin Role</label>
-        <Select value={role || "inherit"} onValueChange={(v) => setForm({ ...form, admin_role: v === "inherit" ? "" : v })} disabled={readOnly}>
+        <Select value={role || "inherit"} onValueChange={(v) => setForm({ ...form, admin_role: v === "inherit" ? "" : v })} disabled={readOnly || !!form.job_code}>
           <SelectTrigger><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="inherit">Derive from POS role</SelectItem>
@@ -57,6 +57,7 @@ export default function OperatorAdminAccessTab({ form, setForm, stores, readOnly
         <p className="mt-1 text-xs text-gray-400">
           Currently resolves to <span className="font-medium text-gray-600">{ADMIN_ROLE_LABELS[effective]}</span>.
           {effective === "hq_admin" && " HQ Admins see every store but cannot take over a live lane."}
+          {form.job_code && ` Set by job code ${form.job_code}.`}
         </p>
       </div>
 

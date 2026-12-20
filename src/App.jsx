@@ -85,6 +85,7 @@ import AdminTraining from '@/pages/AdminTraining';
 import AdminBetaReport from '@/pages/AdminBetaReport';
 import AdminBetaPerformance from '@/pages/AdminBetaPerformance';
 import AdminProductivity from '@/pages/AdminProductivity';
+import AdminJobCodes from '@/pages/AdminJobCodes';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -136,6 +137,7 @@ const AuthenticatedApp = () => {
           <Route path="/admin/operators" element={<AdminOperators />} />
           <Route path="/admin/employee-creation" element={<AdminEmployeeCreation />} />
           <Route path="/admin/employee-manager" element={<AdminEmployeeManager />} />
+          <Route path="/admin/job-codes" element={<AdminJobCodes />} />
           <Route path="/admin/inventory" element={<AdminInventory />} />
           <Route path="/admin/transactions" element={<AdminTransactions />} />
           <Route path="/admin/beta-report" element={<AdminBetaReport />} />
