@@ -15,7 +15,9 @@ export function stripPin(op) {
 // `options` is set by server code only, never read from a request, so a lane cannot
 // ask for the POS-access rule to be skipped. The training sign-in passes it because
 // training is not the register: an associate with no POS access still has courses.
-export async function checkOperatorPin(base44, { operator_id, pin, roles, require_active }, { ignorePosAccess = false } = {}) {
+// vendorPortal is passed by the Vendor Portal's own sign-in only: it is the one place a
+// vendor's ID and PIN are accepted, and nobody but an active vendor is accepted there.
+export async function checkOperatorPin(base44, { operator_id, pin, roles, require_active }, { ignorePosAccess = false, vendorPortal = false } = {}) {
   const id = String(operator_id || "").trim();
   const p = String(pin || "").trim();
   const roleList = Array.isArray(roles) && roles.length ? roles : null;
@@ -25,15 +27,19 @@ export async function checkOperatorPin(base44, { operator_id, pin, roles, requir
 
   const query = id ? { operator_id: id, pin: p } : { pin: p, role: { $in: roleList } };
   const found = await base44.asServiceRole.entities.Operator.filter(query);
-  // Vendors are outside parties and sign in nowhere: an operator with the Vendor POS role
-  // or the Vendor admin role is refused at every prompt, whatever their status or POS
-  // access says. A PIN-only prompt passes over them, so an associate who shares a
-  // vendor's PIN is still found.
+  // Vendors are outside parties and sign in to the Vendor Portal only: an operator with
+  // the Vendor POS role or the Vendor admin role is refused at every other prompt,
+  // whatever their status or POS access says. A PIN-only prompt passes over them, so an
+  // associate who shares a vendor's PIN is still found.
   const isVendor = (o) => o.role === "vendor" || o.admin_role === "vendor";
   const ops = id ? found : found.filter((o) => !isVendor(o));
   const op = id ? ops[0] : ops.find((o) => o.status === "active") || ops[0];
   const denied = roleList ? `Invalid credentials — ${roleLabel(roleList)} required` : "Invalid Operator ID or PIN";
   if (!op) return { ok: false, error: denied };
+  if (vendorPortal) {
+    if (!id || op.role !== "vendor" || op.status !== "active") return { ok: false, error: "Invalid Vendor ID or PIN" };
+    return { ok: true, operator: stripPin(op) };
+  }
   if (isVendor(op)) return { ok: false, error: "Vendor operators cannot sign in" };
   if (require_active && op.status !== "active") return { ok: false, error: "This operator is not active" };
   if (roleList && !roleList.includes(op.role)) return { ok: false, error: denied };

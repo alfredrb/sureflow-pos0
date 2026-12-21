@@ -1,0 +1,51 @@
+{
+  "name": "VendorSession",
+  "type": "object",
+  "properties": {
+    "token": {
+      "type": "string",
+      "description": "Random session code handed to the browser after a vendor's Operator ID and PIN are verified. It is the only thing that proves who is using the Vendor Portal."
+    },
+    "operator_id": {
+      "type": "string",
+      "description": "Vendor operator the session belongs to."
+    },
+    "company_id": {
+      "type": "string",
+      "description": "Vendor Company ID the session was opened for. The portal reports on this company's products only."
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "The session stops working after this time."
+    }
+  },
+  "required": [
+    "token",
+    "operator_id",
+    "company_id",
+    "expires_at"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

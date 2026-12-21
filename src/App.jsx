@@ -85,6 +85,7 @@ import AdminBetaReport from '@/pages/AdminBetaReport';
 import AdminBetaPerformance from '@/pages/AdminBetaPerformance';
 import AdminProductivity from '@/pages/AdminProductivity';
 import AdminJobCodes from '@/pages/AdminJobCodes';
+import VendorPortal from '@/pages/VendorPortal';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -129,6 +130,8 @@ const AuthenticatedApp = () => {
         <Route path="/training-center" element={<EmployeeTrainingCenter />} />
         {/* Associate training area: its own Operator ID + PIN sign-in, separate from the register */}
         <Route path="/training" element={<TrainingPortal />} />
+        {/* Vendor Portal: a vendor's own ID + PIN sign-in, the only place vendors sign in */}
+        <Route path="/vendor" element={<VendorPortal />} />
         <Route path="/admin/login" element={<AdminLogin />} />
         <Route element={<AdminLayout />}>
           <Route path="/admin" element={<AdminDashboard />} />

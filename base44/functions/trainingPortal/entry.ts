@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { throttledPinCheck } from '../../shared/operatorPin.ts';
 import { listAll } from '../../shared/listAll.ts';
+import { bad, refused, expired, slow, openSession, findSession, hasEnded } from '../../shared/portalSession.ts';
 
 // The associate-facing side of training. Courses, completions and supervisor decisions
 // are admin-only in the database, so an associate or a lane reaches them only through
@@ -11,10 +12,7 @@ import { listAll } from '../../shared/listAll.ts';
 //   decide - a supervisor's decision at sign-on, proven with the supervisor's ID + PIN.
 const SESSION_HOURS = 2;
 const SUPERVISOR_ROLES = ['csm', 'manager'];
-const bad = (error, status = 400) => Response.json({ error }, { status });
-const refused = (error, extra = {}) => Response.json({ ok: false, error, ...extra });
-const expired = () => refused('Your training session has ended. Sign in again.', { expired: true });
-const slow = () => new Promise((r) => setTimeout(r, 400)); // slows guessing
+const ENDED = 'Your training session has ended. Sign in again.';
 
 // A role assignment reaches the course's own store (every store when the course has
 // none). A named associate is assigned wherever they work.
@@ -121,32 +119,22 @@ export default async function(req) {
       }, { ignorePosAccess: true });
       if (!result.ok) { await slow(); return refused(result.error || 'Invalid Operator ID or PIN'); }
       const op = result.operator;
-      const now = Date.now();
-      // One session per associate, and expired ones are cleared as people sign in.
-      await svc.TrainingSession.deleteMany({
-        $or: [{ operator_id: op.operator_id }, { expires_at: { $lt: new Date(now).toISOString() } }],
-      });
-      const token = crypto.randomUUID() + crypto.randomUUID();
-      await svc.TrainingSession.create({
-        token, operator_id: op.operator_id, expires_at: new Date(now + SESSION_HOURS * 3600000).toISOString(),
-      });
+      const token = await openSession(svc.TrainingSession, op.operator_id, SESSION_HOURS);
       return Response.json({ ok: true, token, operator: publicOperator(op), courses: await trainingFor(svc, op) });
     }
 
     // Everything below acts for the associate the session was opened by.
-    const token = String(body.token || '').trim();
-    if (!token) return expired();
-    const session = (await svc.TrainingSession.filter({ token }))[0];
-    if (!session || session.token !== token) return expired();
+    const session = await findSession(svc.TrainingSession, body.token);
+    if (!session) return expired(ENDED);
 
     if (action === 'sign_out') {
       await svc.TrainingSession.delete(session.id);
       return Response.json({ ok: true });
     }
 
-    if (new Date(session.expires_at).getTime() < Date.now()) return expired();
+    if (hasEnded(session)) return expired(ENDED);
     const op = await activeOperator(svc, session.operator_id);
-    if (!op) return expired();
+    if (!op) return expired(ENDED);
 
     if (action === 'my_training') {
       return Response.json({ ok: true, operator: publicOperator(op), courses: await trainingFor(svc, op) });

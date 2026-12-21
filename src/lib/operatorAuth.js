@@ -28,7 +28,8 @@ export async function verifyOperatorCredentials(operatorId, pin, { roles = null,
   return res.data?.ok ? res.data : { ok: false, error: res.data?.error || `Invalid credentials — ${roleLabel(roles)} required` };
 }
 
-// Every role that signs in. Vendor is left out: the server refuses vendors everywhere.
+// Every role that signs in here. Vendor is left out: the server refuses vendors
+// everywhere but the Vendor Portal, which has its own sign-in.
 export const ALL_ROLES = ["cashier", "csm", "manager", "technician", "loss_prevention"];
 
 /** Legacy PIN-only prompts: finds an operator holding one of `roles` with this PIN. */

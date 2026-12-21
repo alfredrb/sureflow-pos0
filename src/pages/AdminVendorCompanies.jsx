@@ -98,7 +98,7 @@ export default function AdminVendorCompanies() {
         toast({ title: "Company Updated", description: form.company_name });
       } else {
         const companyId = genCompanyId();
-        // No login is issued with the company: vendors do not sign in.
+        // No login is issued with the company. A vendor operator added on the Operators page signs in to the Vendor Portal.
         const created = await base44.entities.VendorCompany.create({
           ...form,
           company_id: companyId,
@@ -241,7 +241,7 @@ export default function AdminVendorCompanies() {
             </div>
             <div><Label>Notes</Label><textarea value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} className="w-full rounded-md border border-input px-3 py-2 text-sm" rows={2} /></div>
             {!editing && <div className="text-xs text-gray-600 bg-blue-50 border border-blue-100 rounded-lg p-2">
-              <p>A unique Company ID will be generated automatically. No login is created: vendors do not sign in.</p>
+              <p>A unique Company ID will be generated automatically. No login is created here. To let this vendor use the Vendor Portal, add an operator with the Vendor role and this Company ID on the Operators page.</p>
             </div>}
           </div>
           <div className="flex gap-2 pt-2">

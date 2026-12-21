@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Monitor, Settings, ShoppingCart, Users, Package, Receipt, Keyboard, Network, Percent, Calendar, Lock, Clock, GraduationCap } from "lucide-react";
+import { Monitor, Settings, ShoppingCart, Users, Package, Receipt, Keyboard, Network, Percent, Calendar, Lock, Clock, GraduationCap, Truck } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { listAll } from "@/lib/listAll";
 import { verifyPinOnly, ALL_ROLES } from "@/lib/operatorAuth";
@@ -192,11 +192,19 @@ export default function Home() {
           </div>
         </button>
         <Link to="/training"
-          className="sm:col-span-2 flex items-center gap-4 bg-violet-600 hover:bg-violet-500 text-white p-5 rounded-2xl transition-all hover:-translate-y-0.5 shadow-lg shadow-violet-600/20">
+          className="flex items-center gap-4 bg-violet-600 hover:bg-violet-500 text-white p-5 rounded-2xl transition-all hover:-translate-y-0.5 shadow-lg shadow-violet-600/20">
           <GraduationCap className="w-6 h-6" />
           <div>
             <p className="font-semibold">Training Center</p>
             <p className="text-violet-200 text-xs">Complete your assigned courses</p>
+          </div>
+        </Link>
+        <Link to="/vendor"
+          className="flex items-center gap-4 bg-teal-600 hover:bg-teal-500 text-white p-5 rounded-2xl transition-all hover:-translate-y-0.5 shadow-lg shadow-teal-600/20">
+          <Truck className="w-6 h-6" />
+          <div>
+            <p className="font-semibold">Vendor Portal</p>
+            <p className="text-teal-200 text-xs">Your products and sales</p>
           </div>
         </Link>
       </div>
