@@ -79,7 +79,7 @@ export default function AdminLayout() {
 
   useEffect(() => {
     if (!adminOperator) return;
-    // Vendors do not sign in. A vendor session left open from before that rule ends here.
+    // Vendors do not sign in to the admin panel. A vendor session left open from before that rule ends here.
     if (isVendor) { sessionStorage.removeItem("admin_operator"); navigate("/admin/login", { replace: true }); return; }
     if (location.pathname === "/admin") return;
     if (!canAccess(location.pathname)) navigate("/admin");

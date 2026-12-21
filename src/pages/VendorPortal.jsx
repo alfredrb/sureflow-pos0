@@ -57,7 +57,7 @@ export default function VendorPortal() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={() => load(session.token)} disabled={loading}><RefreshCw /> Refresh</Button>
+            <Button variant="outline" size="sm" onClick={() => load(session.token)} disabled={loading}><RefreshCw className={loading ? "animate-spin" : ""} /> Refresh</Button>
             <Button variant="outline" size="sm" onClick={signOut}><LogOut /> Sign out</Button>
           </div>
         </div>

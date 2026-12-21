@@ -8,17 +8,15 @@ import { bad, refused, expired, slow, openSession, findSession, hasEnded } from 
 // sales. The figures are worked out here for the session's Company ID, so a browser is
 // never sent another company's lines. Nothing here writes to products or sales.
 //   sign_in / dashboard / sign_out
-const SESSION_HOURS = 2;
+const SESSION_HOURS = 0.5; // a look-up on a shared store computer, so kept short
 const REPORT_DAYS = 30;
 const RECENT_ROWS = 25;
 const ENDED = 'Your session has ended. Sign in again.';
 const money = (n) => Math.round(n * 100) / 100;
 
-// A return is its own record (RET- with a receipt, NI- without one). An exchange record
-// is left out: it is neither a sale nor a return of the vendor's item on its own.
-const startsWith = (t, prefixes) => prefixes.some((p) => String(t.transaction_id || '').startsWith(p));
-const isReturn = (t) => startsWith(t, ['RET-', 'NI-']);
-const isExchange = (t) => startsWith(t, ['EXC-']);
+// A return is its own record: RET- with a receipt, or flagged no_receipt without one.
+// Every other record that is not voided is a sale, an exchange's replacement items included.
+const isReturn = (t) => t.no_receipt === true || String(t.transaction_id || '').startsWith('RET-');
 // When the sale happened, in UTC, as the first 19 characters of an ISO timestamp.
 const whenOf = (t) => String(t.sale_date || t.created_date || '').slice(0, 19);
 
@@ -36,8 +34,18 @@ const publicVendor = ({ op, company }) => ({
 });
 
 async function reportFor(svc, company) {
+  const own = (p) => p.vendor_company_id === company.company_id;
   const products = await listAll(svc.Product, { query: { vendor_company_id: company.company_id } });
-  const skus = products.map((p) => p.sku);
+  const skus = [...new Set(products.map((p) => p.sku))];
+  // A sale line carries only a SKU, and a store can keep its own product under a SKU the
+  // chain or another store also uses. A line counts for this company only when every
+  // product that store sells under the SKU is theirs, so another owner's sale is never
+  // counted as theirs.
+  const sellers = skus.length ? await listAll(svc.Product, { query: { sku: { $in: skus } } }) : [];
+  const isTheirs = (sku, storeId) => {
+    const inStore = sellers.filter((p) => p.sku === sku && (!p.store_id || p.store_id === storeId));
+    return inStore.length > 0 && inStore.every(own);
+  };
   const since = new Date(Date.now() - REPORT_DAYS * 86400000).toISOString().slice(0, 19);
   const txns = skus.length
     ? await listAll(svc.Transaction, {
@@ -49,14 +57,13 @@ async function reportFor(svc, company) {
       })
     : [];
 
-  const mine = new Set(skus);
-  const byItem = new Map(products.map((p) => [p.sku, { sku: p.sku, name: p.name, units_sold: 0, sales: 0, units_returned: 0 }]));
+  const byItem = new Map(skus.map((sku) => [sku, { sku, name: products.find((p) => p.sku === sku).name, units_sold: 0, sales: 0, units_returned: 0 }]));
   const totals = { sales: 0, units_sold: 0, orders: 0, units_returned: 0, returns: 0, products: products.length };
-  const sales = [];
+  const recent = [];
   for (const t of txns) {
-    if (t.status === 'voided' || isExchange(t) || whenOf(t) < since) continue;
-    // Only the vendor's own lines are ever read out of a sale.
-    const lines = (t.items || []).filter((i) => mine.has(i.sku));
+    if (t.status === 'voided' || whenOf(t) < since) continue;
+    // Only the company's own lines are ever read out of a sale.
+    const lines = (t.items || []).filter((i) => isTheirs(i.sku, t.store_id || ''));
     if (!lines.length) continue;
     const returned = isReturn(t);
     let amount = 0;
@@ -70,10 +77,7 @@ async function reportFor(svc, company) {
     }
     if (returned) continue;
     totals.orders += 1;
-    sales.push({
-      transaction_id: t.transaction_id, when: `${whenOf(t)}Z`, store_id: t.store_id || '',
-      lines: lines.map((l) => `${l.qty} x ${l.name || l.sku}`).join(', '), amount: money(amount),
-    });
+    recent.push({ when: `${whenOf(t)}Z`, lines: lines.map((l) => `${l.qty} x ${l.name || l.sku}`).join(', '), amount: money(amount) });
   }
 
   return {
@@ -81,9 +85,9 @@ async function reportFor(svc, company) {
     totals: { ...totals, sales: money(totals.sales), returns: money(totals.returns) },
     items: [...byItem.values()].map((i) => ({ ...i, sales: money(i.sales) })).sort((a, b) => b.sales - a.sales),
     products: products
-      .map((p) => ({ sku: p.sku, name: p.name, price: p.price, stock_qty: p.stock_qty || 0, status: p.status || 'active', recalled: !!p.recalled }))
+      .map((p) => ({ sku: p.sku, name: p.name, store_id: p.store_id || '', price: p.price, stock_qty: p.stock_qty || 0, status: p.status || 'active', recalled: !!p.recalled }))
       .sort((a, b) => String(a.name).localeCompare(String(b.name))),
-    recent: sales.sort((a, b) => b.when.localeCompare(a.when)).slice(0, RECENT_ROWS),
+    recent: recent.sort((a, b) => b.when.localeCompare(a.when)).slice(0, RECENT_ROWS),
   };
 }
 

@@ -29,7 +29,7 @@ export default function AdminLogin() {
       // Admin access is decided by the resolved ADMIN role, not the POS role. An HQ
       // administrator may hold no register duties at all, so gating on the POS role
       // alone would lock the chain's own administrators out of their panel.
-      // The Vendor admin role opens nothing: vendors do not sign in anywhere.
+      // The Vendor admin role opens nothing: vendors sign in to the Vendor Portal only.
       const admin = ops.find(o => !["none", "vendor"].includes(resolveAdminRole(o)));
       if (!admin) {
         toast({ title: "Access Denied", description: "Invalid User ID or PIN", variant: "destructive" });

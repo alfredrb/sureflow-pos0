@@ -45,7 +45,7 @@
         "disabled"
       ],
       "default": "active",
-      "description": "Disabled companies cannot be used for new vendor operators or inventory."
+      "description": "Disabled companies cannot be used for new vendor operators or inventory, and their vendor operators cannot sign in to the Vendor Portal."
     },
     "issued_date": {
       "type": "string",

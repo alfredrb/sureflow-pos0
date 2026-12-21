@@ -37,7 +37,7 @@ export async function checkOperatorPin(base44, { operator_id, pin, roles, requir
   const denied = roleList ? `Invalid credentials — ${roleLabel(roleList)} required` : "Invalid Operator ID or PIN";
   if (!op) return { ok: false, error: denied };
   if (vendorPortal) {
-    if (!id || op.role !== "vendor" || op.status !== "active") return { ok: false, error: "Invalid Vendor ID or PIN" };
+    if (op.role !== "vendor" || op.status !== "active") return { ok: false, error: "Invalid Vendor ID or PIN" };
     return { ok: true, operator: stripPin(op) };
   }
   if (isVendor(op)) return { ok: false, error: "Vendor operators cannot sign in" };
