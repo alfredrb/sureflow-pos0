@@ -3,6 +3,7 @@ import { recordSerializedSales } from "@/lib/serialUtils";
 import { toSaleLine } from "@/lib/saleLines";
 import { betaStamp } from "@/lib/betaLane";
 import { saleFacts } from "@/lib/saleTiming";
+import { associateStamp } from "@/lib/associateDiscount";
 
 // Shared shape of every receipt the POS shows/prints after a sale.
 export function buildReceipt({
@@ -66,6 +67,7 @@ export async function commitSaleTransaction({
   trainingMode = false, taxExemptId = "", loyaltyMember = null,
   loyaltyAppliedAmount = 0, rewardsEarned = 0, giftCardNumber = null,
   rewardsConfirmedOnPinpad = false, selfCheckout = false, timing = null,
+  associate = null,
 }) {
   await base44.entities.Transaction.create({
     transaction_id: txId,
@@ -108,6 +110,9 @@ export async function commitSaleTransaction({
     // sends how long the sale took; a self-checkout lane does not time its sales.
     ...saleFacts(cart),
     ...(timing || {}),
+    // The associate discount, when the sale has one: who the associate was and what it
+    // came to. The associate's monthly limit is counted from this.
+    ...associateStamp(cart, associate),
   });
   await decrementStock(cart, products, txId);
   try { await recordSerializedSales({ items: cart, transactionId: txId, operator, storeId }); } catch {}

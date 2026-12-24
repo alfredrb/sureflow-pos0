@@ -103,6 +103,12 @@ export default function TransactionDetailDialog({ tx, onClose }) {
                   <span>Return Override By</span><span>{tx.override_operator_name} ({tx.override_operator_id})</span>
                 </div>
               )}
+              {tx.associate_operator_id && (
+                <div className="flex justify-between gap-3 text-success font-medium pt-1 border-t">
+                  <span>{tx.associate_discount_amount < 0 ? "Associate Discount Given Back" : "Associate Discount"}</span>
+                  <span className="text-right">{tx.associate_name} ({tx.associate_operator_id}), ${Math.abs(tx.associate_discount_amount || 0).toFixed(2)}</span>
+                </div>
+              )}
             </div>
           </div>
         )}

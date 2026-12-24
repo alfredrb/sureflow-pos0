@@ -45,7 +45,7 @@
           },
           "discount_type": {
             "type": "string",
-            "description": "Name of the discount applied to this line, or price_match / price_override when the price was set by hand. Blank = sold at full price."
+            "description": "Name of the discount applied to this line, or price_match / price_override when the price was set by hand. Associate Discount = the line was marked down by the associate discount. Blank = sold at full price."
           },
           "discount_percentage": {
             "type": "number",
@@ -310,6 +310,26 @@
     "wait_seconds": {
       "type": "number",
       "description": "Seconds the lane stood free before this sale: from the associate opening the register screen, or from their previous sale being completed, to this sale's first item. Added to checkout_seconds across an associate's sales it gives their time on the register, which therefore runs from opening the register to their last sale. A wait that crosses midnight is saved as 0."
+    },
+    "associate_operator_id": {
+      "type": "string",
+      "description": "Operator ID of the associate whose associate discount is on this record. On a sale it is the associate who proved who they were with their own Operator ID and PIN, never the cashier who rang it (operator_id). On a return or exchange it is copied from the sale the items came from. Blank = no associate discount."
+    },
+    "associate_name": {
+      "type": "string",
+      "description": "Name of that associate when the sale was rung."
+    },
+    "associate_discount_rate": {
+      "type": "number",
+      "description": "Percent the associate discount took off qualifying lines on the sale."
+    },
+    "associate_discount_amount": {
+      "type": "number",
+      "description": "Dollars the associate discount took off this sale: the markdown on its lines marked Associate Discount, added up. Negative on a return or exchange, where it is the discount on the lines that came back. An associate's use of the monthly limit is this amount added up over every record for the associate and the month that is not voided, so a void or a return gives the allowance back."
+    },
+    "associate_discount_month": {
+      "type": "string",
+      "description": "Month (YYYY-MM, on the lane's own calendar) the discount counts against. A return or exchange carries the month of the sale it came from, not the month the items came back in."
     }
   },
   "required": [

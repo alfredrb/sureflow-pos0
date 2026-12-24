@@ -28,6 +28,8 @@ export default function usePosSaleCompletion({
   rewardsConfirmedOnPinpad = false, setRewardsConfirmedOnPinpad,
   paymentOpen, setPaymentOpen, setReceiptData, setLastReceipt,
   poleContext, pinpadContext, writeLog, toast, loadData,
+  // The associate discount on this sale, when one is on. It is saved with the sale.
+  associateDiscount = null,
 }) {
   // How long this sale takes, saved with it for the productivity reports.
   const timing = useSaleTiming({ cart, paymentOpen });
@@ -111,7 +113,7 @@ export default function usePosSaleCompletion({
         return false;
       }
       try {
-        await submitOfflineSale({ txId, operator, registerId, cart, subtotal, tax, total, paymentMethod: method, amountTendered: tendered, changeDue, tenders, taxExemptId: taxExemptAppliedId, timing: timed });
+        await submitOfflineSale({ txId, operator, registerId, cart, subtotal, tax, total, paymentMethod: method, amountTendered: tendered, changeDue, tenders, taxExemptId: taxExemptAppliedId, timing: timed, associate: associateDiscount });
       } catch (e) {
         toast({ title: "Sale Not Saved", description: "The cloud and the local relay are both unavailable. Get a manager.", variant: "destructive" });
         return false;
@@ -137,7 +139,7 @@ export default function usePosSaleCompletion({
         paymentMethod: method, amountTendered: tendered, changeDue, tenders,
         trainingMode, taxExemptId: taxExemptAppliedId,
         loyaltyMember, loyaltyAppliedAmount, rewardsEarned, rewardsConfirmedOnPinpad,
-        timing: timed,
+        timing: timed, associate: associateDiscount,
       });
       toast({ title: "Sale Complete", description: `Transaction ${txId} — Change: $${changeDue.toFixed(2)}` });
       writeLog("transaction", `Sale completed — ${cart.length} item(s)`, {
@@ -227,7 +229,7 @@ export default function usePosSaleCompletion({
         cart, products, subtotal, tax, total,
         trainingMode, taxExemptId: taxExemptAppliedId,
         loyaltyMember, loyaltyAppliedAmount, rewardsEarned, rewardsConfirmedOnPinpad,
-        timing: timing.read(),
+        timing: timing.read(), associate: associateDiscount,
       });
       toast({ title: "Sale Complete", description: `Transaction ${txId} — Paid with gift card` });
       writeLog("transaction", `Sale completed — ${cart.length} item(s)`, { transaction_id: txId, transaction_total: total, items: cart.map(toLogLine) });

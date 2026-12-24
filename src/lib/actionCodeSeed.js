@@ -42,6 +42,7 @@ export const ACTION_CODE_SEED = [
   { code: 303, label: "30% Off Sale",              action: "discount_percent", action_param: "30", requires_role: "csm",     status: "active", notes: "AC_30_PERCENT_OFF" },
   { code: 304, label: "40% Off Sale",              action: "discount_percent", action_param: "40", requires_role: "manager", status: "active", notes: "AC_40_PERCENT_OFF" },
   { code: 305, label: "50% Off Sale",              action: "discount_percent", action_param: "50", requires_role: "manager", status: "active", notes: "AC_50_PERCENT_OFF" },
+  { code: 306, label: "Associate Discount",        action: "associate_discount", requires_role: "none", status: "active", notes: "The associate keys their own Operator ID and PIN, and qualifying items on the sale are marked down at the rate HQ set in Admin > Associate Discount. A cashier cannot ring their own. Refused until HQ switches the discount on." },
 
   // ── Live lane-to-lane transaction transfer ────────────────────────────────
   { code: 850, label: "Transfer Sale Out",         action: "transfer_out",     requires_role: "none",    status: "active", notes: "AC_INITIATE_TRANS_TRANSFER — parks the sale in progress for pickup on another lane and prints a barcoded transfer slip. Use when a lane fails mid-sale or is closing with a queue." },

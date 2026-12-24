@@ -1,0 +1,53 @@
+{
+  "name": "AssociateDiscountPolicy",
+  "type": "object",
+  "properties": {
+    "enabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "HQ's switch for the associate discount. false or blank = no lane gives it: the server refuses the associate's check. The chain has one policy record, set on the Associate Discount page, and the server reads the oldest."
+    },
+    "rate": {
+      "type": "number",
+      "default": 10,
+      "description": "Percent taken off each qualifying item, the same for every associate. Between 1 and 99."
+    },
+    "monthly_cap": {
+      "type": "number",
+      "default": 0,
+      "description": "The most one associate can save through the discount in a calendar month, in dollars, added up across every lane and store. 0 = no limit."
+    },
+    "waiting_days": {
+      "type": "number",
+      "default": 0,
+      "description": "Days after the hire date before an associate gets the discount. 0 = from the first day. While it is above 0, an associate with no hire date on their employee profile is refused, because the wait cannot be checked."
+    },
+    "updated_by_name": {
+      "type": "string",
+      "description": "Admin who last saved the settings."
+    }
+  },
+  "required": [],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

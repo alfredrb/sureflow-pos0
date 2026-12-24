@@ -70,6 +70,7 @@ import usePosDiagnostics from "@/hooks/usePosDiagnostics";
 import { issueScoBadge } from "@/lib/scoBadge";
 import { printScoBadgeSlip } from "@/lib/scoBadgeSlip";
 import { storeToday } from "@/lib/storeDate";
+import useAssociateDiscount from "@/hooks/useAssociateDiscount";
 
 const OFFLINE_TENDERS = ["cash", "check"];
 
@@ -429,6 +430,8 @@ export default function POSRegister() {
 
   const amountDue = Math.max(0, total - loyaltyAppliedAmount);
 
+  // Associate discount: the associate's own ID and PIN, then qualifying items are marked down.
+  const associateDiscount = useAssociateDiscount({ cart, setCart, products, operator, isOffline, writeLog, toast });
   // Suspend / transfer / percent-off / cash-void / register-reading handlers.
   const {
     applyPercentOff, transferSaleOut, retrieveTransfer,
@@ -524,7 +527,7 @@ export default function POSRegister() {
     loyaltyMember, setLoyaltyMember, loyaltyAppliedAmount, setLoyaltyAppliedAmount,
     paymentOpen, setPaymentOpen, setReceiptData, setLastReceipt,
     rewardsConfirmedOnPinpad, setRewardsConfirmedOnPinpad,
-    poleContext, pinpadContext, writeLog, toast, loadData,
+    poleContext, pinpadContext, writeLog, toast, loadData, associateDiscount: associateDiscount.applied,
   });
 
   // Cash management / till work — tell a waiting customer why the lane has paused.
@@ -559,7 +562,7 @@ export default function POSRegister() {
     setReadingOpen, pinpadContext, calculateStolenAmount,
     diagnosticsMode, trainingMode, trainingLocked, setTrainingMode, setTrainingModeDialog,
     requestDiagnostics, setPosMode, setSidePreview, registerFeatures,
-    suspendTransaction, setResumeOpen, generateScoBadge,
+    suspendTransaction, setResumeOpen, generateScoBadge, openAssociateDiscount: associateDiscount.openPrompt, associateDiscountOn: !!associateDiscount.applied,
   });
 
   // Supervisor PIN overrides + remote (Remote Workstation) override requests.
@@ -1270,7 +1273,7 @@ export default function POSRegister() {
         {...{ actionCodeOpen, setActionCodeOpen, actionCodes, handleActionCode, voidCashOpen, setVoidCashOpen, operator, handleCashVoid,
           readingOpen, setReadingOpen, printReading, percentOpen, setPercentOpen, applyPercentOff, transferOpen, setTransferOpen,
           retrieveTransfer, toast, priceCheckOpen, setPriceCheckOpen, products, resumeOpen, setResumeOpen, resumeSuspended,
-          newsOpen, setNewsOpen, newsAnnouncements }}
+          newsOpen, setNewsOpen, newsAnnouncements, associateDiscount }}
       />
 
       {/* Scheduled lunch reminder + overdue-lunch lockout */}

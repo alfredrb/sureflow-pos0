@@ -19,6 +19,7 @@ const actions = [
   { value: "void_cash_transaction", label: "Void Cash Transaction (completed cash sale — Manager)" },
   { value: "void_transaction", label: "Abort Transaction (legacy)" },
   { value: "discount_item", label: "Discount Item" }, { value: "discount_total", label: "Discount Total" },
+  { value: "associate_discount", label: "Associate Discount (associate keys their ID and PIN)" },
   { value: "price_check", label: "Price Check" }, { value: "no_sale", label: "No Sale" },
   { value: "subtotal", label: "Subtotal / Total (opens tender screen)" },
   { value: "tender_cash", label: "Tender — Cash" },

@@ -86,6 +86,7 @@ import AdminBetaPerformance from '@/pages/AdminBetaPerformance';
 import AdminProductivity from '@/pages/AdminProductivity';
 import AdminJobCodes from '@/pages/AdminJobCodes';
 import VendorPortal from '@/pages/VendorPortal';
+import AdminAssociateDiscount from '@/pages/AdminAssociateDiscount';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -152,6 +153,7 @@ const AuthenticatedApp = () => {
           <Route path="/admin/register-log" element={<AdminRegisterLog />} />
           <Route path="/admin/remote-workstation" element={<AdminRemoteWorkstation />} />
           <Route path="/admin/discounts" element={<AdminDiscounts />} />
+          <Route path="/admin/associate-discount" element={<AdminAssociateDiscount />} />
           <Route path="/admin/eod-reports" element={<AdminEODReports />} />
           <Route path="/admin/cash-reconciliation" element={<AdminCashReconciliation />} />
           <Route path="/admin/cash-export" element={<POSCashExport />} />

@@ -24,8 +24,16 @@ export function executeFunctionKeyAction(fkey, ctx) {
     diagnosticsMode, trainingMode, trainingLocked, setTrainingMode, setTrainingModeDialog,
     requestDiagnostics, setPosMode, setSidePreview, registerFeatures,
     suspendTransaction, setResumeOpen, generateScoBadge,
+    openAssociateDiscount, associateDiscountOn,
   } = ctx;
   const registerId = sessionStorage.getItem("pos_register_num") || "REG-001";
+  // A parked sale does not keep who the associate was, so the associate discount has
+  // to come off before the sale is suspended or handed to another lane.
+  const parkBlocked = () => {
+    if (!associateDiscountOn) return false;
+    toast({ title: "Remove The Associate Discount First", description: "Take the associate discount off before suspending or transferring this sale, then apply it again when the sale is picked up.", variant: "destructive" });
+    return true;
+  };
 
   switch (fkey.action) {
     // Abort clears the in-progress sale before tender. "void_transaction" is the
@@ -76,8 +84,10 @@ export function executeFunctionKeyAction(fkey, ctx) {
       applyPercentOff(pct);
       break;
     }
+    // The associate keys their own ID and PIN, then qualifying items are marked down.
+    case "associate_discount": openAssociateDiscount?.(); break;
     // Lane-to-lane hand-off of the sale in progress (AC 850 / 851).
-    case "transfer_out": transferSaleOut(); break;
+    case "transfer_out": if (!parkBlocked()) transferSaleOut(); break;
     case "transfer_in": setTransferOpen(true); break;
     // Mid-shift drawer count against what the lane should be holding (AC 154).
     case "till_count":
@@ -199,7 +209,7 @@ export function executeFunctionKeyAction(fkey, ctx) {
       break;
     // AC 860 — print this operator's self-checkout attendant badge.
     case "sco_badge": generateScoBadge?.(); break;
-    case "suspend": suspendTransaction(); break;
+    case "suspend": if (!parkBlocked()) suspendTransaction(); break;
     case "resume": setResumeOpen(true); break;
     case "repeat_last":
       if (cart.length === 0) {

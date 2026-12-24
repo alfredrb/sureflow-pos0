@@ -6,6 +6,7 @@ import { normalizeTxId } from "@/lib/txLookupId";
 import { toSaleLine } from "@/lib/saleLines";
 import { betaStamp } from "@/lib/betaLane";
 import { storeStamp } from "@/lib/laneStore";
+import { associateReturnStamp } from "@/lib/associateDiscount";
 import { markSerialReturned, recordSerializedSales, itemHasSerials, isSerialSoldForSku, verifySerialInStock } from "@/lib/serialUtils";
 
 // The item exchange flow: look up the sale, pick what comes back and what goes out,
@@ -162,6 +163,8 @@ export default function useExchangeFlow({ operator, products, loadData, toast, o
       refund_type: "exchange",
       ...betaStamp(),
       ...storeStamp(),
+      // Gives the associate discount on the items coming back to the month it was used in.
+      ...associateReturnStamp(origTx, returnedItems),
       amount_tendered: Math.max(0, diff),
       change_due: diff < 0 ? Math.abs(diff) : 0
     });

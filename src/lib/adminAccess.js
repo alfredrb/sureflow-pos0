@@ -64,6 +64,8 @@ const LP_PAGES = [
   "/admin/check-register",
   "/admin/gift-cards",
   "/admin/claims",
+  // Who used the associate discount and who rang it for them.
+  "/admin/associate-discount",
   "/admin-maintenance-log",
 ];
 

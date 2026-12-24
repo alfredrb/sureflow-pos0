@@ -609,6 +609,16 @@ export default async function (req: Request): Promise<Response> {
           training_mode: !!sale.training_mode,
           // Rung on the beta register screen while the store was offline.
           ...(sale.beta_register === true ? { beta_register: true } : {}),
+          // An associate discount given before the store went offline: who the associate
+          // was and what it came to, as the lane recorded it. The associate's monthly
+          // limit is counted from these fields.
+          ...(sale.associate_operator_id && Number(sale.associate_discount_amount) > 0 && /^\d{4}-\d{2}$/.test(String(sale.associate_discount_month || '')) ? {
+            associate_operator_id: String(sale.associate_operator_id),
+            associate_name: String(sale.associate_name || ''),
+            associate_discount_rate: Number(sale.associate_discount_rate) || 0,
+            associate_discount_amount: Number(sale.associate_discount_amount),
+            associate_discount_month: String(sale.associate_discount_month),
+          } : {}),
           // What the lane recorded for the productivity reports: its own date, the
           // units rung (counted here from the lines) and how long the sale took. A lane
           // on an older build sends none of it and the sale stays out of those reports.

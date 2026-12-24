@@ -6,7 +6,7 @@ export const ACTION_LABELS = {
   void_item: "Void Item", abort_transaction: "Abort Transaction",
   void_cash_transaction: "Void Cash Transaction", void_transaction: "Abort Transaction (legacy)",
   discount_item: "Discount Item", discount_total: "Discount Total",
-  discount_percent: "Percent Off Sale", csm_need: "CSM Specific Need",
+  discount_percent: "Percent Off Sale", associate_discount: "Associate Discount", csm_need: "CSM Specific Need",
   till_count: "Till Count", print_test_slip: "Print Test Slip",
   age_verify: "Age Verification", transfer_out: "Transfer Sale Out",
   transfer_in: "Retrieve Transferred Sale",

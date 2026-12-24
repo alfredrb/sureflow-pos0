@@ -7,6 +7,7 @@ import POSTransferDialog from "@/components/pos/POSTransferDialog";
 import POSPriceCheckDialog from "@/components/pos/POSPriceCheckDialog";
 import POSResumeDialog from "@/components/pos/POSResumeDialog";
 import POSNewsDialog from "@/components/pos/POSNewsDialog";
+import POSAssociateDiscountDialog from "@/components/pos/POSAssociateDiscountDialog";
 
 // Dialogs opened from action codes and register utility keys.
 export default function POSActionCodeDialogs(p) {
@@ -22,6 +23,7 @@ export default function POSActionCodeDialogs(p) {
       <POSPriceCheckDialog open={p.priceCheckOpen} onClose={() => p.setPriceCheckOpen(false)} products={p.products} />
       <POSResumeDialog open={p.resumeOpen} onClose={() => p.setResumeOpen(false)} storeId={storeId} onResume={p.resumeSuspended} toast={p.toast} />
       <POSNewsDialog open={p.newsOpen} onOpenChange={p.setNewsOpen} announcements={p.newsAnnouncements} />
+      {p.associateDiscount && <POSAssociateDiscountDialog discount={p.associateDiscount} />}
     </>
   );
 }

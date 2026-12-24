@@ -35,6 +35,7 @@ import { printLunchWarningSlip, printLunchLockoutSlip } from "@/lib/lunchSlips";
 import { issueScoBadge } from "@/lib/scoBadge";
 import { printScoBadgeSlip } from "@/lib/scoBadgeSlip";
 import { storeToday } from "@/lib/storeDate";
+import useAssociateDiscount from "@/hooks/useAssociateDiscount";
 
 export const OFFLINE_TENDERS = ["cash", "check"];
 
@@ -200,6 +201,10 @@ export default function useBetaRegister() {
 
   const amountDue = Math.max(0, total - loyaltyAppliedAmount);
 
+  // Associate discount: the associate keys their own ID and PIN, then qualifying items
+  // are marked down as they are rung.
+  const associateDiscount = useAssociateDiscount({ cart, setCart, products, operator, isOffline, writeLog, toast });
+
   const {
     applyPercentOff, transferSaleOut, retrieveTransfer,
     suspendTransaction, resumeSuspended, handleCashVoid, printReading,
@@ -250,6 +255,7 @@ export default function useBetaRegister() {
     paymentOpen, setPaymentOpen, setReceiptData, setLastReceipt,
     rewardsConfirmedOnPinpad, setRewardsConfirmedOnPinpad,
     poleContext, pinpadContext, writeLog, toast, loadData,
+    associateDiscount: associateDiscount.applied,
   });
 
   useEffect(() => { if (cashMgmtDialog) showStateOnPole(poleContext, "CASH COUNT", "PLEASE WAIT"); }, [cashMgmtDialog]);
@@ -282,6 +288,7 @@ export default function useBetaRegister() {
       diagnosticsMode, trainingMode, trainingLocked, setTrainingMode, setTrainingModeDialog,
       requestDiagnostics, setPosMode, setSidePreview, registerFeatures,
       suspendTransaction, setResumeOpen, generateScoBadge,
+      openAssociateDiscount: associateDiscount.openPrompt, associateDiscountOn: !!associateDiscount.applied,
     });
   };
 
@@ -618,5 +625,6 @@ export default function useBetaRegister() {
     requestCSM, calculateStolenAmount, confirmRobbery, generateScoBadge,
     drawerOpen: drawerStatus.open, printerAlert: printerHealth.alert,
     scoPending: scoOversight.pending, pinpadContext, poleContext, laneCheckContext, handleUpdateFeatures,
+    associateDiscount,
   };
 }

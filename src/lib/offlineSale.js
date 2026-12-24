@@ -2,13 +2,14 @@ import { queueOfflineSale } from "@/lib/relayClient";
 import { toSaleLine } from "@/lib/saleLines";
 import { betaStamp } from "@/lib/betaLane";
 import { saleFacts } from "@/lib/saleTiming";
+import { associateStamp } from "@/lib/associateDiscount";
 
 /**
  * Hands a completed offline sale to the relay outbox. The relay uploads it to the
  * cloud (idempotent on transaction_id) as soon as the connection returns.
  * Offline sales are cash/check only and are flagged offline_capture in the cloud.
  */
-export async function submitOfflineSale({ txId, operator, registerId, cart, subtotal, tax, total, paymentMethod, amountTendered, changeDue, tenders = [], taxExemptId, timing = null }) {
+export async function submitOfflineSale({ txId, operator, registerId, cart, subtotal, tax, total, paymentMethod, amountTendered, changeDue, tenders = [], taxExemptId, timing = null, associate = null }) {
   return queueOfflineSale({
     transaction_id: txId,
     operator_id: operator?.operator_id || "",
@@ -31,5 +32,7 @@ export async function submitOfflineSale({ txId, operator, registerId, cart, subt
     // saved straight to the cloud.
     ...saleFacts(cart),
     ...(timing || {}),
+    // An associate discount given before the connection dropped stays on the sale.
+    ...associateStamp(cart, associate),
   });
 }

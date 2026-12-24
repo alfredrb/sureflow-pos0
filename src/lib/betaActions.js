@@ -17,7 +17,7 @@ export const CODE_TABS = [
   { id: "register", label: "Register" },
 ];
 
-const SALE = ["void_item", "abort_transaction", "void_transaction", "discount_item", "discount_total", "discount_percent",
+const SALE = ["void_item", "abort_transaction", "void_transaction", "discount_item", "discount_total", "discount_percent", "associate_discount",
   "price_check", "tax_exempt", "price_override", "quantity", "repeat_last", "suspend", "resume", "transfer_out",
   "transfer_in", "refund", "reprint_receipt", "item_list", "loyalty_lookup"];
 const MONEY = ["void_cash_transaction", "no_sale", "cash_management", "request_cash_pickup", "request_cash_advance",
@@ -31,7 +31,7 @@ const tabOf = (action) => (SALE.includes(action) ? "sale" : MONEY.includes(actio
 const ICONS = {
   csm_help: LifeBuoy, csm_need: Bell, age_verify: IdCard, request_cash_pickup: Wallet, request_cash_advance: Banknote,
   price_check: Tag, cash_management: Coins, till_count: Coins, no_sale: DollarSign, discount_item: Percent,
-  discount_total: Percent, discount_percent: Percent, tax_exempt: FileText, suspend: PauseCircle, resume: PlayCircle,
+  discount_total: Percent, discount_percent: Percent, associate_discount: Percent, tax_exempt: FileText, suspend: PauseCircle, resume: PlayCircle,
   void_item: Ban, abort_transaction: Ban, void_transaction: Ban, void_cash_transaction: Ban, refund: RotateCcw,
   reprint_receipt: Receipt, print_config: Printer, print_test_slip: Printer, print_action_codes: Printer,
   print_action_codes_advanced: Printer, training_mode: GraduationCap, diagnostics: Wrench, report_robbery: Siren,
@@ -73,7 +73,7 @@ const ELSEWHERE = ["subtotal", "price_check", "suspend", "resume", "void_transac
 export const moreOptionKeys = (functionKeys) =>
   functionKeys.filter(fk => !isTenderAction(fk.action) && !ELSEWHERE.includes(fk.action));
 
-const NEEDS_ITEMS = ["void_item", "discount_item", "discount_total", "quantity", "repeat_last"];
+const NEEDS_ITEMS = ["void_item", "discount_item", "discount_total", "associate_discount", "quantity", "repeat_last"];
 export const keyDisabled = (fk, { cartEmpty, hasReceipt }) =>
   (NEEDS_ITEMS.includes(fk.action) && cartEmpty) || (fk.action === "reprint_receipt" && !hasReceipt);
 

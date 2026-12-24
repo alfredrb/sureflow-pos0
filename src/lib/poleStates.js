@@ -82,6 +82,7 @@ export const POLE_ACTION_STATES = {
   discount_item: ["DISCOUNT", "APPLIED"],
   discount_total: ["DISCOUNT", "APPLIED"],
   discount_percent: ["DISCOUNT", "APPLIED"],
+  associate_discount: ["ASSOCIATE DISCOUNT", "PLEASE WAIT"],
   refund: ["RETURNS", "PLEASE WAIT"],
   training_mode: ["TRAINING MODE", "NOT A REAL SALE"],
 };

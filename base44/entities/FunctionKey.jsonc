@@ -17,6 +17,7 @@
         "void_transaction",
         "discount_item",
         "discount_total",
+        "associate_discount",
         "price_check",
         "no_sale",
         "subtotal",
@@ -39,7 +40,7 @@
         "none"
       ],
       "default": "none",
-      "description": "abort_transaction clears the in-progress sale before tender. void_cash_transaction pulls a COMPLETED cash sale back out of the books (manager approval, current shift only). void_transaction is the legacy name for abort_transaction and is kept so existing keys keep working. The tender_* actions are the 4690 one-touch tender keys: subtotal totals the sale, the operator keys an amount (or nothing for the full balance), and a tender key commits that amount on that tender \u2014 under-tendering simply leaves a balance for the next tender key, which is how split tender happens. tender_check routes through the cheque station (MICR read + franking) and tender_giftcard opens the gift-card balance check. register_tender_reading prompts for a register and prints its SOD / current / EOD tender reading slip. eod_summary mirrors the store's consolidated end-of-day summary onto the customer pinpad and prints it."
+      "description": "abort_transaction clears the in-progress sale before tender. void_cash_transaction pulls a COMPLETED cash sale back out of the books (manager approval, current shift only). void_transaction is the legacy name for abort_transaction and is kept so existing keys keep working. The tender_* actions are the 4690 one-touch tender keys: subtotal totals the sale, the operator keys an amount (or nothing for the full balance), and a tender key commits that amount on that tender \u2014 under-tendering simply leaves a balance for the next tender key, which is how split tender happens. tender_check routes through the cheque station (MICR read + franking) and tender_giftcard opens the gift-card balance check. register_tender_reading prompts for a register and prints its SOD / current / EOD tender reading slip. eod_summary mirrors the store's consolidated end-of-day summary onto the customer pinpad and prints it. associate_discount opens the associate discount prompt: the associate keys their own Operator ID and PIN, and qualifying items on the sale are marked down at the rate HQ set on the Associate Discount page."
     },
     "color": {
       "type": "string",
