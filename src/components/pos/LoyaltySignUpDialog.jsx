@@ -6,6 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { keyPhoneOnPinpad, canKeyPhoneOnPinpad, confirmLoyaltyConsentOnPinpad, formatPhone } from "@/lib/loyaltyPinpad";
+import { onBetaScreen } from "@/lib/betaLane";
+import BetaLoyaltySignUpPrompt from "@/components/beta/dialogs/BetaLoyaltySignUpPrompt";
 
 function genLoyaltyId() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -78,6 +80,14 @@ export default function LoyaltySignUpDialog({ open, onClose, operator, onCreated
     }
     setSaving(false);
   };
+
+  // On the beta register this pop-up is drawn in the beta look. Everything above is shared.
+  if (onBetaScreen()) return (
+    <BetaLoyaltySignUpPrompt open={open} onClose={() => onClose()} form={form}
+      setField={(key, value) => { setForm(f => ({ ...f, [key]: value })); if (key === "phone") setPhoneFromPad(false); }}
+      saving={saving} created={created} padBusy={padBusy} padAvailable={padAvailable} phoneFromPad={phoneFromPad}
+      onAskPhone={askPhoneOnPinpad} onSubmit={submit} />
+  );
 
   return (
     <Dialog open={open} onOpenChange={onClose}>

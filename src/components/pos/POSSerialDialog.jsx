@@ -3,6 +3,8 @@ import { ScanLine } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { onBetaScreen } from "@/lib/betaLane";
+import BetaSerialPrompt from "@/components/beta/dialogs/BetaSerialPrompt";
 
 // Captures one or more serial numbers for a serialized item being added to the cart.
 // `needed` = how many serials we require before confirm is allowed (default 1).
@@ -40,6 +42,13 @@ export default function POSSerialDialog({ open, product, needed = 1, onConfirm, 
   };
 
   const removeSerial = (i) => setSerials(prev => prev.filter((_, idx) => idx !== i));
+
+  // On the beta register this pop-up is drawn in the beta look. Everything above is shared.
+  if (onBetaScreen()) return (
+    <BetaSerialPrompt open={open} onClose={onClose} product={product} needed={needed} serials={serials} current={current}
+      setCurrent={v => setCurrent(v.toUpperCase())} error={error} inputRef={inputRef} onAdd={addSerial} onRemove={removeSerial}
+      onConfirm={() => onConfirm(serials)} />
+  );
 
   return (
     <Dialog open={open} onOpenChange={v => { if (!v) onClose(); }}>

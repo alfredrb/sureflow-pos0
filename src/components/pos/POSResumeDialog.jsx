@@ -3,6 +3,8 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { base44 } from "@/api/data";
 import { PauseCircle, ScanLine } from "lucide-react";
+import { onBetaScreen } from "@/lib/betaLane";
+import BetaResumePrompt from "@/components/beta/dialogs/BetaResumePrompt";
 
 // Resume a suspended sale. The input is auto-focused so a keyboard-wedge scanner
 // can simply scan the slip's barcode and submit on its trailing Enter.
@@ -38,6 +40,12 @@ export default function POSResumeDialog({ open, onClose, storeId, onResume, toas
     }
     setLoading(false);
   };
+
+  // On the beta register this pop-up is drawn in the beta look. Everything above is shared.
+  if (onBetaScreen()) return (
+    <BetaResumePrompt open={open} onClose={onClose} code={code} setCode={v => { setCode(v.toUpperCase()); setError(""); }}
+      error={error} list={list} onLookup={lookup} />
+  );
 
   return (
     <Dialog open={open} onOpenChange={v => !v && onClose()}>

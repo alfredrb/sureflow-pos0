@@ -27,7 +27,10 @@ export async function loadLaneBetaMode(reg) {
   return laneBetaMode(reg, stores.some(storeHasBeta));
 }
 
+// The beta is every screen under /beta (see App.jsx). A pop-up the standard register
+// shares with the beta asks this to know which look to draw itself in. A beta screen
+// moved elsewhere would be drawn in the standard look and its records left unmarked.
+export const onBetaScreen = () => window.location.pathname.startsWith("/beta");
+
 // Added to every sale, return and exchange record written from the beta's screens.
-// The beta is every screen under /beta (see App.jsx); a beta screen moved elsewhere
-// would stop being marked.
-export const betaStamp = () => (window.location.pathname.startsWith("/beta") ? { beta_register: true } : {});
+export const betaStamp = () => (onBetaScreen() ? { beta_register: true } : {});

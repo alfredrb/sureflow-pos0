@@ -10,7 +10,7 @@ const field = "h-14 font-mono text-2xl tracking-widest placeholder:font-body pla
 // in use, and a lane keyboard types straight into it. The check itself is the caller's.
 export default function BetaCredentialPrompt({
   open, onClose, locked = false, title, description, note, idLabel = "Operator ID",
-  operatorId, setOperatorId, pin, setPin, error, submitLabel = "Authorize", onSubmit, extra,
+  operatorId, setOperatorId, pin, setPin, error, submitLabel = "Authorize", onSubmit, extra, children,
 }) {
   const [active, setActive] = useState("id");
   const [busy, setBusy] = useState(false);
@@ -56,6 +56,7 @@ export default function BetaCredentialPrompt({
       }
     >
       {note && <p className="mt-3 rounded-md bg-warning px-3 py-2 text-sm text-warning-foreground">{note}</p>}
+      {children}
       <Input
         ref={idRef}
         autoFocus

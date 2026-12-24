@@ -6,6 +6,8 @@ import { base44 } from "@/api/data";
 import { verifyOperatorCredentials } from "@/lib/operatorAuth";
 import { findVoidableSales } from "@/lib/posVoidSale";
 import { AlertTriangle } from "lucide-react";
+import { onBetaScreen } from "@/lib/betaLane";
+import BetaVoidCashPrompt from "@/components/beta/dialogs/BetaVoidCashPrompt";
 
 // Void a completed CASH sale from the current shift. Step 1 picks the sale
 // (scan the receipt code or tap it in the list), step 2 takes manager approval.
@@ -43,6 +45,13 @@ export default function POSVoidCashDialog({ open, onClose, registerId, operator,
     }
     setBusy(false);
   };
+
+  // On the beta register this pop-up is drawn in the beta look. Everything above is shared.
+  if (onBetaScreen()) return (
+    <BetaVoidCashPrompt open={open} onClose={onClose} sales={sales} picked={picked} setPicked={setPicked} scan={scan} setScan={setScan}
+      error={error} onFind={pickByScan} reason={reason} setReason={setReason} mgrId={mgrId} setMgrId={setMgrId}
+      mgrPin={mgrPin} setMgrPin={setMgrPin} onApprove={approve} />
+  );
 
   return (
     <Dialog open={open} onOpenChange={v => !v && onClose()}>

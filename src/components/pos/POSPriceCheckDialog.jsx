@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Search, Tag } from "lucide-react";
+import { onBetaScreen } from "@/lib/betaLane";
+import BetaPriceCheckPrompt from "@/components/beta/dialogs/BetaPriceCheckPrompt";
 
 // Price inquiry — scan or key an item to see its price without adding it to the sale.
 export default function POSPriceCheckDialog({ open, onClose, products }) {
@@ -20,6 +22,12 @@ export default function POSPriceCheckDialog({ open, onClose, products }) {
     setFound(match || null);
     setNotFound(!match);
   };
+
+  // On the beta register this pop-up is drawn in the beta look. Everything above is shared.
+  if (onBetaScreen()) return (
+    <BetaPriceCheckPrompt open={open} onClose={onClose} query={query} setQuery={v => { setQuery(v); setNotFound(false); }}
+      found={found} notFound={notFound} onLookup={lookup} />
+  );
 
   return (
     <Dialog open={open} onOpenChange={v => !v && onClose()}>

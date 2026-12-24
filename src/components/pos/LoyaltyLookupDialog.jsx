@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { keyPhoneOnPinpad, canKeyPhoneOnPinpad, formatPhone } from "@/lib/loyaltyPinpad";
+import { onBetaScreen } from "@/lib/betaLane";
+import BetaLoyaltyLookupPrompt from "@/components/beta/dialogs/BetaLoyaltyLookupPrompt";
 
 export default function LoyaltyLookupDialog({ open, onClose, onApply, onLink, canApply = false, pinpadContext, toast }) {
   const [query, setQuery] = useState("");
@@ -46,6 +48,14 @@ export default function LoyaltyLookupDialog({ open, onClose, onApply, onLink, ca
     if (padAvailable) askOnPinpad();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
+
+  // On the beta register this pop-up is drawn in the beta look. Everything above is shared.
+  if (onBetaScreen()) return (
+    <BetaLoyaltyLookupPrompt open={open} onClose={() => onClose()} query={query} setQuery={setQuery} result={result} loading={loading}
+      padBusy={padBusy} padAvailable={padAvailable} canApply={canApply} onLookup={() => runLookup(query)} onAskPad={askOnPinpad}
+      onApply={() => { onApply?.(result.member); onClose(); }} onLink={() => { onLink?.(result.member); onClose(); }}
+      onAgain={() => { setResult(null); setQuery(""); }} />
+  );
 
   return (
     <Dialog open={open} onOpenChange={onClose}>

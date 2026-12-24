@@ -2,6 +2,8 @@ import React from "react";
 import { Megaphone, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { onBetaScreen } from "@/lib/betaLane";
+import BetaNewsPrompt from "@/components/beta/dialogs/BetaNewsPrompt";
 
 const SEV = {
   critical: { box: "border-red-500/30 bg-red-500/10", icon: "text-red-400" },
@@ -10,6 +12,9 @@ const SEV = {
 };
 
 export default function POSNewsDialog({ open, onOpenChange, announcements }) {
+  // On the beta register this pop-up is drawn in the beta look.
+  if (onBetaScreen()) return <BetaNewsPrompt open={open} onClose={() => onOpenChange(false)} announcements={announcements} />;
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="bg-[#111638] border-blue-500/20 text-white max-w-md max-h-[80vh] overflow-y-auto">

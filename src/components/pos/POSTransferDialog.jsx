@@ -3,6 +3,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Input } from "@/components/ui/input";
 import { ArrowRightLeft } from "lucide-react";
 import { listPendingTransfers } from "@/lib/posTransfer";
+import { onBetaScreen } from "@/lib/betaLane";
+import BetaTransferPrompt from "@/components/beta/dialogs/BetaTransferPrompt";
 
 // Action Code 851 — Retrieve Transferred Sale. Scan the transfer slip barcode, or
 // pick the waiting sale off the list.
@@ -23,6 +25,12 @@ export default function POSTransferDialog({ open, onClose, storeId, onRetrieve, 
     if (!hit) { toast?.({ title: "Transfer Not Found", description: `No waiting transfer matches "${code}".`, variant: "destructive" }); return; }
     onRetrieve(hit);
   };
+
+  // On the beta register this pop-up is drawn in the beta look. Everything above is shared.
+  if (onBetaScreen()) return (
+    <BetaTransferPrompt open={open} onClose={() => onClose()} code={code} setCode={setCode} pending={pending} loading={loading}
+      onSubmit={submitCode} onRetrieve={onRetrieve} />
+  );
 
   return (
     <Dialog open={open} onOpenChange={onClose}>

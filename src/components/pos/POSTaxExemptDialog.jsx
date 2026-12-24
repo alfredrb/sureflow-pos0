@@ -3,6 +3,8 @@ import { base44 } from "@/api/data";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { onBetaScreen } from "@/lib/betaLane";
+import BetaTaxExemptPrompt from "@/components/beta/dialogs/BetaTaxExemptPrompt";
 
 export default function POSTaxExemptDialog({ open, onClose, onConfirm, initialId }) {
   const [idInput, setIdInput] = useState("");
@@ -27,6 +29,12 @@ export default function POSTaxExemptDialog({ open, onClose, onConfirm, initialId
       setLookup({ error: "Lookup failed" });
     }
   };
+
+  // On the beta register this pop-up is drawn in the beta look. Everything above is shared.
+  if (onBetaScreen()) return (
+    <BetaTaxExemptPrompt open={open} onClose={onClose} idInput={idInput} setIdInput={v => setIdInput(v.toUpperCase())}
+      lookup={lookup} onLookup={doLookup} onConfirm={onConfirm} />
+  );
 
   return (
     <Dialog open={open} onOpenChange={v => { if (!v) onClose(); }}>

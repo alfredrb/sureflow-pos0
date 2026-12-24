@@ -3,6 +3,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ShieldCheck } from "lucide-react";
+import { onBetaScreen } from "@/lib/betaLane";
+import BetaIdCheckPrompt from "@/components/beta/dialogs/BetaIdCheckPrompt";
 
 // POS age-verification prompt. Shown when scanning an item flagged with id_required (18 or 21).
 // The cashier enters the customer's date of birth; the sale proceeds only if the birthday is
@@ -30,6 +32,12 @@ export default function POSIDVerifyDialog({ open, product, age, onClose, onVerif
     onVerified();
     setBirthday("");
   };
+
+  // On the beta register this pop-up is drawn in the beta look. Everything above is shared.
+  if (onBetaScreen()) return (
+    <BetaIdCheckPrompt open={open} onClose={() => { onClose(); setBirthday(""); setError(""); }} product={product} age={age}
+      limit={cutoff.toLocaleDateString()} error={error} setBirthday={v => { setBirthday(v); setError(""); }} onVerify={verify} />
+  );
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) { onClose(); setBirthday(""); setError(""); } }}>
