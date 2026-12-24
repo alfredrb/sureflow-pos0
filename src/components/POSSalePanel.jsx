@@ -4,7 +4,7 @@ import { Hash, ChevronRight, ChevronLeft } from "lucide-react";
 import { TENDER_ACTION_LIST } from "@/lib/tenderKeys";
 import { resolvePagingTabs } from "@/lib/posKeyPaging";
 
-const SALE_ACTIONS = ["subtotal", "quantity", "discount_item", "discount_total", "price_override", "repeat_last"];
+const SALE_ACTIONS = ["subtotal", "quantity", "discount_item", "discount_total", "associate_discount", "price_override", "repeat_last"];
 const NON_SALE_ACTIONS = ["void_item", "abort_transaction", "void_cash_transaction", "void_transaction", "no_sale", "refund", "cash_management", "reprint_receipt", "request_cash_pickup", "request_cash_advance"];
 const MISC_ACTIONS = ["price_check", "tax_exempt", "suspend", "resume", "none"];
 

@@ -45,6 +45,8 @@ export default function AssociatePolicyCard({ policy, canEdit, actor, onSaved })
       });
       toast({ title: "Associate discount saved", description: next.enabled ? "Lanes give it from the next associate check." : "It is switched off on every lane." });
       await onSaved();
+    } catch {
+      setError("The settings could not be saved. Try again.");
     } finally {
       setSaving(false);
     }

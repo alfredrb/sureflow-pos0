@@ -27,11 +27,11 @@ export function executeFunctionKeyAction(fkey, ctx) {
     openAssociateDiscount, associateDiscountOn,
   } = ctx;
   const registerId = sessionStorage.getItem("pos_register_num") || "REG-001";
-  // A parked sale does not keep who the associate was, so the associate discount has
-  // to come off before the sale is suspended or handed to another lane.
-  const parkBlocked = () => {
+  // While the associate discount is on, the sale cannot be parked (a parked sale does
+  // not keep who the associate was) and its items take no second discount on top.
+  const associateBlocks = (doing) => {
     if (!associateDiscountOn) return false;
-    toast({ title: "Remove The Associate Discount First", description: "Take the associate discount off before suspending or transferring this sale, then apply it again when the sale is picked up.", variant: "destructive" });
+    toast({ title: "Remove The Associate Discount First", description: `Take the associate discount off before ${doing}.`, variant: "destructive" });
     return true;
   };
 
@@ -68,12 +68,12 @@ export function executeFunctionKeyAction(fkey, ctx) {
       setTaxExemptDialog(true);
       break;
     case "discount_item":
-      if (cart.length > 0) {
+      if (cart.length > 0 && !associateBlocks("giving another discount")) {
         setCart(prev => prev.map((item, idx) => idx === prev.length - 1 ? { ...item, price: +(item.price * 0.9).toFixed(2), total: +(item.qty * item.price * 0.9).toFixed(2) } : item));
       }
       break;
     case "discount_total":
-      setCart(prev => prev.map(item => ({ ...item, price: +(item.price * 0.9).toFixed(2), total: +(item.qty * item.price * 0.9).toFixed(2) })));
+      if (!associateBlocks("giving another discount")) setCart(prev => prev.map(item => ({ ...item, price: +(item.price * 0.9).toFixed(2), total: +(item.qty * item.price * 0.9).toFixed(2) })));
       break;
     // Preset percentage markdowns (AC 301-305). A blank value is AC 300 — Any
     // Percent Off — which prompts the operator for the figure first.
@@ -87,7 +87,7 @@ export function executeFunctionKeyAction(fkey, ctx) {
     // The associate keys their own ID and PIN, then qualifying items are marked down.
     case "associate_discount": openAssociateDiscount?.(); break;
     // Lane-to-lane hand-off of the sale in progress (AC 850 / 851).
-    case "transfer_out": if (!parkBlocked()) transferSaleOut(); break;
+    case "transfer_out": if (!associateBlocks("transferring this sale, then apply it again on the lane that picks it up")) transferSaleOut(); break;
     case "transfer_in": setTransferOpen(true); break;
     // Mid-shift drawer count against what the lane should be holding (AC 154).
     case "till_count":
@@ -209,7 +209,7 @@ export function executeFunctionKeyAction(fkey, ctx) {
       break;
     // AC 860 — print this operator's self-checkout attendant badge.
     case "sco_badge": generateScoBadge?.(); break;
-    case "suspend": if (!parkBlocked()) suspendTransaction(); break;
+    case "suspend": if (!associateBlocks("suspending this sale, then apply it again when the sale is resumed")) suspendTransaction(); break;
     case "resume": setResumeOpen(true); break;
     case "repeat_last":
       if (cart.length === 0) {
